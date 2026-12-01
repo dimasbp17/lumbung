@@ -31,8 +31,8 @@ function DockLink({ item }: { item: NavItem }) {
     >
       <span
         className={cn(
-          "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
-          active && "bg-accent"
+          "flex h-8 w-14 items-center justify-center rounded-full transition-all duration-300",
+          active ? "bg-ink text-lime shadow-soft dark:bg-lime dark:text-lime-foreground" : "group-hover:bg-muted"
         )}
       >
         <Icon className="size-5.5" strokeWidth={active ? 2.4 : 2} />
@@ -49,10 +49,10 @@ function SidebarLink({ item }: { item: NavItem }) {
       to={item.to}
       className={({ isActive }) =>
         cn(
-          "flex h-11 items-center gap-3 rounded-xl px-4 text-[0.95rem] transition-colors",
+          "relative flex h-11 items-center gap-3 rounded-full px-4 text-[0.95rem] transition-colors",
           isActive
-            ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            ? "bg-sidebar-accent font-semibold text-sidebar-foreground [&_svg]:text-sidebar-accent-foreground"
+            : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
         )
       }
     >
@@ -64,36 +64,43 @@ function SidebarLink({ item }: { item: NavItem }) {
 
 export function AppLayout() {
   const { openForm } = useTransactionForm()
+  const { pathname } = useLocation()
   // Load lookup data early so the form & transaction lists are ready right away.
   useLookups()
 
   return (
     <div className="min-h-svh md:flex">
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 isolate hidden h-svh w-68 shrink-0 flex-col gap-6 overflow-hidden border-r border-sidebar-border bg-sidebar px-5 py-7 md:flex">
-        {/* Ornaments: soft glows */}
+      <aside className="sticky top-0 isolate hidden h-svh w-68 shrink-0 flex-col gap-6 overflow-hidden border-r border-sidebar-border bg-sidebar px-5 py-7 text-sidebar-foreground md:flex">
+        {/* Ornaments: grid and soft glows */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-24 -left-20 size-64 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-700/20" />
-          <div className="absolute top-1/2 -right-24 size-48 rounded-full bg-teal-200/30 blur-3xl dark:bg-teal-800/15" />
-          <div className="absolute -bottom-20 -left-10 size-64 rounded-full bg-amber-200/35 blur-3xl dark:bg-amber-700/10" />
+          <div className="absolute inset-0 bg-grid opacity-60" />
+          <div className="absolute -top-24 -right-24 size-64 animate-drift rounded-full bg-lime/20 blur-3xl" />
+          <div className="absolute -bottom-24 -left-16 size-72 animate-drift rounded-full bg-emerald-500/25 blur-3xl anim-delay-4000" />
         </div>
 
-        <div className="flex items-center gap-3 px-1">
+        <Link to="/beranda" className="flex items-center gap-3 px-1">
           <Logo />
           <div className="leading-tight">
-            <p className="text-lg font-bold">Lumbung</p>
-            <p className="text-xs text-muted-foreground">Keuangan keluarga</p>
+            <p className="font-heading text-lg font-extrabold tracking-tight">Lumbung</p>
+            <p className="text-xs text-sidebar-foreground/60">Keuangan keluarga</p>
           </div>
-        </div>
-        <Button size="lg" onClick={() => openForm()} className="h-12 w-full rounded-xl shadow-soft">
-          <Plus className="size-5" /> Catat transaksi
+        </Link>
+        <Button
+          variant="lime"
+          size="lg"
+          onClick={() => openForm()}
+          className="relative h-12 w-full overflow-hidden"
+        >
+          <Plus className="size-5" strokeWidth={2.5} /> Catat transaksi
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-white/35 blur-md" />
         </Button>
         {/* Scrolls on short screens */}
         <nav className="scrollbar-subtle -mx-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
           {mainNav.map((item) => (
             <SidebarLink key={item.to} item={item} />
           ))}
-          <p className="mt-4 mb-1 px-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <p className="mt-4 mb-1 px-4 text-xs font-semibold tracking-wider text-sidebar-foreground/45 uppercase">
             Perencanaan
           </p>
           {planningNav.map((item) => (
@@ -109,14 +116,17 @@ export function AppLayout() {
         <TopBar />
         <OfflineBanner />
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 pb-36 md:px-10 md:pt-8 md:pb-10">
-          <Outlet />
+          {/* Keyed by path so every page plays the entry animation */}
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
 
       {/* Floating navigation dock (mobile) with the add button in the middle */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 items-center rounded-3xl bg-card/90 px-1 shadow-elevated ring-1 ring-foreground/5 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 items-center rounded-[1.75rem] bg-card/85 px-1 shadow-elevated ring-1 ring-foreground/5 backdrop-blur-xl md:hidden"
       >
         <DockLink item={dockNav[0]} />
         <DockLink item={dockNav[1]} />
@@ -125,7 +135,7 @@ export function AppLayout() {
             type="button"
             onClick={() => openForm()}
             aria-label="Catat transaksi"
-            className="-mt-7 flex size-15 items-center justify-center rounded-2xl bg-linear-to-br from-emerald-500 to-teal-700 text-white shadow-elevated ring-4 ring-background transition-transform outline-none active:scale-95 focus-visible:ring-ring"
+            className="-mt-7 flex size-15 items-center justify-center rounded-full bg-lime text-lime-foreground shadow-[0_12px_28px_-10px_var(--lime)] ring-4 ring-background transition-transform outline-none hover:scale-105 active:scale-95 focus-visible:ring-ring"
           >
             <Plus className="size-7" strokeWidth={2.5} />
           </button>

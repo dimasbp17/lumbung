@@ -76,11 +76,11 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       {/* Greeting */}
-      <header className="flex items-center gap-3">
+      <header className="flex animate-rise items-center gap-3">
         {member && <MemberAvatar name={member.name} color={member.color} size="lg" />}
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{formatLongDate(todayWib())}</p>
-          <h2 className="truncate text-2xl font-bold">
+          <h2 className="truncate text-2xl font-extrabold">
             {timeGreeting()}
             {member ? `, ${member.name}` : ""}
           </h2>
@@ -92,67 +92,74 @@ export function HomePage() {
       {/* Balance card */}
       <section
         aria-label="Ringkasan saldo"
-        className="relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 p-5 text-white shadow-elevated sm:p-7 dark:from-emerald-700 dark:via-emerald-800 dark:to-teal-900"
+        className="relative isolate animate-rise overflow-hidden rounded-[1.75rem] bg-hero p-5 shadow-elevated sm:p-7"
       >
         {/* Decoration */}
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10" />
-        <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-24 size-64 rounded-full bg-white/5" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
+        <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 -z-10 size-56 animate-drift rounded-full bg-lime/25 blur-3xl" />
 
-        <div className="relative">
-          <p className="text-sm text-white/80">Total saldo semua dompet</p>
-          <p className="mt-1 text-[2.1rem] leading-tight font-bold tracking-tight tabular-nums sm:text-4xl">
-            {wallets.isPending ? "…" : formatRupiah(totalBalance)}
-          </p>
-          <Link
-            to="/dompet"
-            className="mt-1 inline-flex items-center gap-0.5 text-sm text-white/80 underline-offset-4 hover:underline"
-          >
-            {wallets.data?.length ?? 0} dompet <ChevronRight className="size-4" />
-          </Link>
-
-          <div className="mt-5 grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl bg-white/12 p-3 backdrop-blur-sm">
-              <p className="flex items-center gap-1.5 text-xs text-white/80">
-                <span className="flex size-5 items-center justify-center rounded-full bg-white/20">
-                  <ArrowDownLeft className="size-3.5" />
-                </span>
-                Pemasukan
-              </p>
-              <p className="mt-1 font-semibold tabular-nums">{formatRupiah(summary.income)}</p>
-            </div>
-            <div className="rounded-2xl bg-white/12 p-3 backdrop-blur-sm">
-              <p className="flex items-center gap-1.5 text-xs text-white/80">
-                <span className="flex size-5 items-center justify-center rounded-full bg-white/20">
-                  <ArrowUpRight className="size-3.5" />
-                </span>
-                Pengeluaran
-              </p>
-              <p className="mt-1 font-semibold tabular-nums">{formatRupiah(summary.expense)}</p>
-            </div>
-          </div>
-          <p className="mt-3 flex flex-wrap justify-between gap-x-3 text-sm text-white/80">
-            <span>Periode {period.label}</span>
-            <span>
-              Selisih{" "}
-              <span className="font-semibold text-white tabular-nums">
-                {summary.net > 0 ? "+" : summary.net < 0 ? "−" : ""}
-                {formatRupiah(Math.abs(summary.net))}
-              </span>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-sm text-white/70">Total saldo semua dompet</p>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-xs font-semibold text-lime-foreground">
+            <span className="relative flex size-1.5">
+              <span className="absolute inset-0 animate-ping-soft rounded-full bg-lime-foreground/60" />
+              <span className="relative size-1.5 rounded-full bg-lime-foreground" />
             </span>
-          </p>
+            {period.label}
+          </span>
         </div>
+        <p className="mt-2 font-heading text-[2.25rem] leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl">
+          {wallets.isPending ? "…" : formatRupiah(totalBalance)}
+        </p>
+        <Link
+          to="/dompet"
+          className="mt-1 inline-flex items-center gap-0.5 text-sm text-white/70 underline-offset-4 transition-colors hover:text-lime hover:underline"
+        >
+          {wallets.data?.length ?? 0} dompet <ChevronRight className="size-4" />
+        </Link>
+
+        <div className="mt-6 grid grid-cols-2 gap-2.5">
+          <div className="glass rounded-2xl p-3.5">
+            <p className="flex items-center gap-1.5 text-xs text-white/70">
+              <span className="flex size-6 items-center justify-center rounded-full bg-lime text-lime-foreground">
+                <ArrowDownLeft className="size-3.5" strokeWidth={2.5} />
+              </span>
+              Pemasukan
+            </p>
+            <p className="mt-1.5 font-heading font-bold tabular-nums">{formatRupiah(summary.income)}</p>
+          </div>
+          <div className="glass rounded-2xl p-3.5">
+            <p className="flex items-center gap-1.5 text-xs text-white/70">
+              <span className="flex size-6 items-center justify-center rounded-full bg-white/15">
+                <ArrowUpRight className="size-3.5" strokeWidth={2.5} />
+              </span>
+              Pengeluaran
+            </p>
+            <p className="mt-1.5 font-heading font-bold tabular-nums">{formatRupiah(summary.expense)}</p>
+          </div>
+        </div>
+        <p className="mt-3 flex flex-wrap justify-end gap-x-3 text-sm text-white/70">
+          <span>
+            Selisih periode ini{" "}
+            <span className={cn("font-semibold tabular-nums", summary.net >= 0 ? "text-lime" : "text-white")}>
+              {summary.net > 0 ? "+" : summary.net < 0 ? "−" : ""}
+              {formatRupiah(Math.abs(summary.net))}
+            </span>
+          </span>
+        </p>
       </section>
 
       {/* Quick actions */}
       <section aria-label="Catat cepat" className="grid grid-cols-3 gap-3">
-        {quickActions.map(({ type, label, icon: Icon, className }) => (
+        {quickActions.map(({ type, label, icon: Icon, className }, i) => (
           <button
             key={type}
             type="button"
             onClick={() => openFormWithType(type)}
-            className="surface flex flex-col items-center gap-2 px-2 py-4 text-sm font-medium transition-transform outline-none active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ animationDelay: `${120 + i * 70}ms` }}
+            className="surface group flex animate-rise flex-col items-center gap-2 px-2 py-4 text-sm font-medium transition-transform duration-300 outline-none hover:-translate-y-0.5 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className={cn("flex size-11 items-center justify-center rounded-2xl", className)}>
+            <span className={cn("flex size-11 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", className)}>
               <Icon className="size-5.5" />
             </span>
             {label}

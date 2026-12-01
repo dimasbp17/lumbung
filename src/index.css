@@ -2,12 +2,17 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: 'Plus Jakarta Sans Variable', var(--font-sans);
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: var(--ink);
+    --color-ink-foreground: var(--ink-foreground);
+    --color-lime: var(--lime);
+    --color-lime-foreground: var(--lime-foreground);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,83 +54,91 @@
 }
 
 /*
- * Lumbung theme: neutrals with a rice-green tint, white cards with soft shadows.
- * Hue 160–170 is used subtly on every surface so it all feels like one family.
+ * Lumbung theme: crisp emerald on a soft mint-paper background, a deep forest
+ * "ink" for hero surfaces and a lime accent for highlights and the main action.
  */
 :root {
-    --background: oklch(0.975 0.006 165);
-    --foreground: oklch(0.21 0.02 170);
+    --background: oklch(0.982 0.007 155);
+    --foreground: oklch(0.2 0.03 165);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.21 0.02 170);
+    --card-foreground: oklch(0.2 0.03 165);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.21 0.02 170);
-    --primary: oklch(0.52 0.13 162);
-    --primary-foreground: oklch(0.99 0.01 160);
-    --secondary: oklch(0.95 0.015 165);
-    --secondary-foreground: oklch(0.28 0.03 170);
-    --muted: oklch(0.955 0.008 165);
-    --muted-foreground: oklch(0.5 0.02 170);
-    --accent: oklch(0.945 0.03 162);
-    --accent-foreground: oklch(0.36 0.08 162);
+    --popover-foreground: oklch(0.2 0.03 165);
+    --primary: oklch(0.52 0.14 158);
+    --primary-foreground: oklch(0.99 0.01 150);
+    --secondary: oklch(0.955 0.014 155);
+    --secondary-foreground: oklch(0.27 0.04 165);
+    --muted: oklch(0.96 0.009 155);
+    --muted-foreground: oklch(0.5 0.022 165);
+    --accent: oklch(0.95 0.04 150);
+    --accent-foreground: oklch(0.35 0.09 158);
     --destructive: oklch(0.577 0.215 27);
-    --border: oklch(0.915 0.01 165);
-    --input: oklch(0.885 0.012 165);
-    --ring: oklch(0.62 0.13 162);
-    --chart-1: oklch(0.62 0.13 162);
+    --border: oklch(0.92 0.011 155);
+    --input: oklch(0.89 0.013 155);
+    --ring: oklch(0.62 0.14 155);
+    --chart-1: oklch(0.6 0.15 158);
     --chart-2: oklch(0.6 0.1 200);
-    --chart-3: oklch(0.7 0.15 75);
+    --chart-3: oklch(0.72 0.15 75);
     --chart-4: oklch(0.6 0.15 300);
     --chart-5: oklch(0.65 0.18 25);
     --radius: 0.875rem;
-    --sidebar: oklch(0.99 0.004 165);
-    --sidebar-foreground: oklch(0.21 0.02 170);
-    --sidebar-primary: oklch(0.52 0.13 162);
-    --sidebar-primary-foreground: oklch(0.99 0.01 160);
-    --sidebar-accent: oklch(0.945 0.03 162);
-    --sidebar-accent-foreground: oklch(0.36 0.08 162);
-    --sidebar-border: oklch(0.915 0.01 165);
-    --sidebar-ring: oklch(0.62 0.13 162);
+
+    /* Deep forest surfaces (hero cards, sidebar) and the lime accent */
+    --ink: oklch(0.245 0.048 164);
+    --ink-foreground: oklch(0.97 0.012 150);
+    --lime: oklch(0.9 0.185 127);
+    --lime-foreground: oklch(0.24 0.05 164);
+
+    /* The sidebar is an ink panel in both themes */
+    --sidebar: var(--ink);
+    --sidebar-foreground: oklch(0.97 0.012 150);
+    --sidebar-primary: var(--lime);
+    --sidebar-primary-foreground: var(--lime-foreground);
+    --sidebar-accent: oklch(1 0 0 / 9%);
+    --sidebar-accent-foreground: var(--lime);
+    --sidebar-border: oklch(1 0 0 / 8%);
+    --sidebar-ring: var(--lime);
 
     /* Card shadow: two very subtle layers */
-    --elevation: 0 1px 2px oklch(0.25 0.03 170 / 5%), 0 6px 20px -6px oklch(0.25 0.03 170 / 10%);
-    --elevation-high: 0 2px 6px oklch(0.25 0.03 170 / 8%), 0 18px 40px -12px oklch(0.25 0.03 170 / 22%);
+    --elevation: 0 1px 2px oklch(0.25 0.04 165 / 4%), 0 8px 24px -10px oklch(0.25 0.04 165 / 12%);
+    --elevation-high: 0 2px 6px oklch(0.25 0.04 165 / 7%), 0 24px 48px -16px oklch(0.25 0.04 165 / 26%);
 }
 
 .dark {
-    --background: oklch(0.165 0.012 170);
-    --foreground: oklch(0.96 0.008 165);
-    --card: oklch(0.21 0.014 170);
-    --card-foreground: oklch(0.96 0.008 165);
-    --popover: oklch(0.225 0.015 170);
-    --popover-foreground: oklch(0.96 0.008 165);
-    --primary: oklch(0.75 0.15 162);
-    --primary-foreground: oklch(0.18 0.03 165);
-    --secondary: oklch(0.27 0.016 170);
-    --secondary-foreground: oklch(0.96 0.008 165);
-    --muted: oklch(0.255 0.014 170);
-    --muted-foreground: oklch(0.72 0.015 170);
-    --accent: oklch(0.29 0.045 162);
-    --accent-foreground: oklch(0.9 0.06 162);
+    --background: oklch(0.148 0.016 165);
+    --foreground: oklch(0.96 0.01 150);
+    --card: oklch(0.195 0.02 165);
+    --card-foreground: oklch(0.96 0.01 150);
+    --popover: oklch(0.215 0.022 165);
+    --popover-foreground: oklch(0.96 0.01 150);
+    --primary: oklch(0.8 0.16 150);
+    --primary-foreground: oklch(0.2 0.04 164);
+    --secondary: oklch(0.255 0.02 165);
+    --secondary-foreground: oklch(0.96 0.01 150);
+    --muted: oklch(0.24 0.018 165);
+    --muted-foreground: oklch(0.72 0.02 160);
+    --accent: oklch(0.29 0.05 155);
+    --accent-foreground: oklch(0.9 0.1 140);
     --destructive: oklch(0.7 0.18 22);
     --border: oklch(1 0 0 / 8%);
     --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.6 0.12 162);
-    --chart-1: oklch(0.75 0.15 162);
+    --ring: oklch(0.7 0.14 150);
+    --chart-1: oklch(0.78 0.16 150);
     --chart-2: oklch(0.72 0.1 200);
     --chart-3: oklch(0.8 0.14 75);
     --chart-4: oklch(0.72 0.14 300);
     --chart-5: oklch(0.72 0.17 25);
-    --sidebar: oklch(0.19 0.013 170);
-    --sidebar-foreground: oklch(0.96 0.008 165);
-    --sidebar-primary: oklch(0.75 0.15 162);
-    --sidebar-primary-foreground: oklch(0.18 0.03 165);
-    --sidebar-accent: oklch(0.29 0.045 162);
-    --sidebar-accent-foreground: oklch(0.9 0.06 162);
-    --sidebar-border: oklch(1 0 0 / 8%);
-    --sidebar-ring: oklch(0.6 0.12 162);
+
+    --ink: oklch(0.205 0.035 164);
+    --ink-foreground: oklch(0.97 0.012 150);
+    --lime: oklch(0.88 0.18 127);
+    --lime-foreground: oklch(0.2 0.04 164);
+
+    --sidebar: oklch(0.17 0.022 165);
+    --sidebar-border: oklch(1 0 0 / 7%);
 
     --elevation: 0 1px 2px oklch(0 0 0 / 30%);
-    --elevation-high: 0 2px 6px oklch(0 0 0 / 35%), 0 18px 40px -12px oklch(0 0 0 / 55%);
+    --elevation-high: 0 2px 6px oklch(0 0 0 / 35%), 0 24px 48px -16px oklch(0 0 0 / 60%);
 }
 
 @utility shadow-soft {
@@ -140,7 +153,7 @@
 @utility surface {
     background-color: var(--card);
     color: var(--card-foreground);
-    border-radius: calc(var(--radius) * 1.4);
+    border-radius: calc(var(--radius) * 1.6);
     box-shadow: var(--elevation);
     outline: 1px solid color-mix(in oklch, var(--foreground) 5%, transparent);
     outline-offset: -1px;
@@ -156,9 +169,14 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* A faint green glow at the top of every page */
+    background-image:
+      radial-gradient(60rem 28rem at 85% -10%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 70%),
+      radial-gradient(40rem 22rem at -10% 0%, color-mix(in oklch, var(--lime) 12%, transparent), transparent 70%);
+    background-repeat: no-repeat;
   }
   h1, h2, h3 {
-    @apply tracking-tight;
+    @apply font-heading tracking-tight;
   }
 
   /* Tailwind v4 resets the button cursor to default; mark everything clickable. */
@@ -196,5 +214,143 @@
         border: 2px solid transparent;
         background-clip: content-box;
         background-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ * Hero surfaces: deep forest with a lime and emerald glow
+ * ------------------------------------------------------------------------- */
+@utility bg-hero {
+    background-color: var(--ink);
+    color: var(--ink-foreground);
+    background-image:
+        radial-gradient(22rem 16rem at 100% 0%, color-mix(in oklch, var(--lime) 28%, transparent), transparent 70%),
+        radial-gradient(26rem 20rem at 0% 100%, oklch(0.55 0.15 158 / 45%), transparent 70%),
+        linear-gradient(160deg, oklch(0.3 0.06 162), var(--ink) 60%);
+}
+
+/* Faint square grid that fades out from the top right (on hero surfaces) */
+@utility bg-grid {
+    background-image:
+        linear-gradient(to right, oklch(1 0 0 / 6%) 1px, transparent 1px),
+        linear-gradient(to bottom, oklch(1 0 0 / 6%) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+    mask-image: radial-gradient(ellipse at 75% 0%, black 15%, transparent 70%);
+}
+
+/* Glassy panel on top of a hero surface */
+@utility glass {
+    background-color: oklch(1 0 0 / 8%);
+    border: 1px solid oklch(1 0 0 / 12%);
+    backdrop-filter: blur(12px);
+}
+
+/* Lime marker stroke behind a word */
+@utility highlight {
+    background-image: linear-gradient(
+        transparent 60%,
+        color-mix(in oklch, var(--lime) 60%, transparent) 60%,
+        color-mix(in oklch, var(--lime) 60%, transparent) 90%,
+        transparent 90%
+    );
+    padding-inline: 0.08em;
+    box-decoration-break: clone;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion (CSS only). Everything is switched off for reduced motion.
+ * ------------------------------------------------------------------------- */
+@theme {
+    --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-float-slow: float 9s ease-in-out infinite;
+    --animate-drift: drift 16s ease-in-out infinite alternate;
+    --animate-marquee: marquee 45s linear infinite;
+    --animate-ping-soft: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    --animate-shine: shine 4s ease-in-out infinite;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+    @keyframes drift {
+        from {
+            transform: translate(0, 0) scale(1);
+        }
+        to {
+            transform: translate(2rem, 1.5rem) scale(1.15);
+        }
+    }
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    @keyframes ping-soft {
+        75%,
+        100% {
+            transform: scale(2.2);
+            opacity: 0;
+        }
+    }
+    @keyframes shine {
+        0%,
+        65% {
+            transform: translateX(-150%) skewX(-20deg);
+        }
+        100% {
+            transform: translateX(350%) skewX(-20deg);
+        }
+    }
+}
+
+/* Stagger: anim-delay-150 = start 150ms later */
+@utility anim-delay-* {
+    animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* Each page fades up gently when opened */
+@utility page-enter {
+    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Rises into view while scrolling; browsers without scroll timelines simply show it */
+@supports (animation-timeline: view()) {
+    .reveal {
+        animation: rise linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    .reveal {
+        animation: none !important;
     }
 }

@@ -21,16 +21,16 @@ export function NotFoundPage() {
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10 text-center">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-emerald-300/40 blur-3xl dark:bg-emerald-700/25" />
-        <div className="absolute -right-40 -bottom-48 size-[30rem] rounded-full bg-teal-300/40 blur-3xl dark:bg-teal-800/25" />
-        <div className="absolute top-1/3 right-1/4 size-64 rounded-full bg-amber-200/30 blur-3xl dark:bg-amber-700/10" />
+        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-primary/20 blur-3xl animate-drift" />
+        <div className="absolute -right-40 -bottom-48 size-[30rem] rounded-full bg-lime/30 blur-3xl animate-drift anim-delay-3000 dark:bg-lime/10" />
+        <div className="absolute top-1/3 right-1/4 size-64 rounded-full bg-lime/25 blur-3xl animate-drift anim-delay-6000 dark:bg-lime/10" />
       </div>
 
       <AnimatedLogo variant="intro" swayCount={2} className="size-20" />
 
       <p
         aria-hidden
-        className="mt-6 bg-linear-to-br from-emerald-600 to-teal-700 bg-clip-text text-8xl leading-none font-bold tracking-tighter text-transparent tabular-nums sm:text-9xl dark:from-emerald-400 dark:to-teal-300"
+        className="mt-6 bg-linear-to-br from-primary to-ink bg-clip-text font-heading text-8xl leading-none font-extrabold tracking-tighter text-transparent tabular-nums sm:text-9xl dark:to-lime"
       >
         404
       </p>

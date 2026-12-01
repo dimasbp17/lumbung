@@ -43,7 +43,7 @@ export function AmountInput({
   const field = (
     <div
       className={cn(
-        "flex items-center rounded-lg border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
+        "flex items-center rounded-xl border border-input bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
         invalid && "border-destructive ring-3 ring-destructive/20 dark:border-destructive/50",
         large ? "h-16 px-4" : "h-10 px-3",
         calculator && (large ? "pr-2" : "pr-1"),
