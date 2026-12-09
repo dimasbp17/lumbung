@@ -32,6 +32,18 @@ export interface WalletWithBalance extends Wallet {
   balance: number
 }
 
+/** Brings a wallet back to its real balance; never counted as income or expense. */
+export interface BalanceAdjustment {
+  id: string
+  wallet_id: string
+  /** Real balance minus recorded balance at that moment, never 0 */
+  amount: number
+  date: string
+  note: string | null
+  recorded_by: string | null
+  created_at: string
+}
+
 export interface Category {
   id: string
   name: string

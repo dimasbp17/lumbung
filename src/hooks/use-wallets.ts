@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { STORAGE_KEYS } from "@/lib/storage"
 import { supabase } from "@/lib/supabase"
-import type { Wallet, WalletWithBalance } from "@/types"
+import type { BalanceAdjustment, Wallet, WalletWithBalance } from "@/types"
 
 const QUERY_KEY = ["wallets"] as const
 
@@ -61,6 +61,62 @@ export function useDeleteWallet() {
   })
 }
 
+export interface ReconcileInput {
+  walletId: string
+  actualBalance: number
+  date: string
+  note: string | null
+  recordedBy: string | null
+}
+
+/** Records the difference between the real and the recorded balance. Resolves to that difference. */
+export function useReconcileWallet() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: ReconcileInput): Promise<number> => {
+      const { data, error } = await supabase.rpc("reconcile_wallet_balance", {
+        p_wallet_id: input.walletId,
+        p_actual_balance: input.actualBalance,
+        p_date: input.date,
+        p_note: input.note,
+        p_recorded_by: input.recordedBy,
+      })
+      if (error) throw error
+      return Number(data)
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+  })
+}
+
+/** Latest balance adjustments of one wallet, newest first. */
+export function useBalanceAdjustments(walletId: string | null) {
+  return useQuery({
+    queryKey: [...QUERY_KEY, "adjustments", walletId],
+    enabled: Boolean(walletId),
+    queryFn: async (): Promise<BalanceAdjustment[]> => {
+      const { data, error } = await supabase
+        .from("balance_adjustments")
+        .select("id, wallet_id, amount, date, note, recorded_by, created_at")
+        .eq("wallet_id", walletId!)
+        .order("created_at", { ascending: false })
+        .limit(10)
+      if (error) throw error
+      return data.map((a) => ({ ...a, amount: Number(a.amount) }))
+    },
+  })
+}
+
+export function useDeleteBalanceAdjustment() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("balance_adjustments").delete().eq("id", id)
+      if (error) throw error
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+  })
+}
+
 export const walletTypeLabels: Record<Wallet["type"], string> = {
   cash: "Tunai",
   bank: "Rekening Bank",
@@ -77,6 +133,8 @@ export interface WalletBreakdown {
   savings: number
   /** Net effect of debts/receivables and their payments that name this wallet */
   debts: number
+  /** Sum of balance adjustments ("Cocokkan saldo") */
+  adjustments: number
 }
 
 /** How a wallet got from its initial balance to its current balance. */
@@ -86,7 +144,7 @@ export function useWalletBreakdown(walletId: string | null) {
     enabled: Boolean(walletId),
     queryFn: async (): Promise<WalletBreakdown> => {
       const id = walletId!
-      const [transactions, savings, debts, payments] = await Promise.all([
+      const [transactions, savings, debts, payments, adjustments] = await Promise.all([
         supabase
           .from("transactions")
           .select("type, amount, wallet_id, to_wallet_id")
@@ -94,10 +152,20 @@ export function useWalletBreakdown(walletId: string | null) {
         supabase.from("savings_entries").select("amount").eq("wallet_id", id),
         supabase.from("debts").select("direction, amount").eq("wallet_id", id),
         supabase.from("debt_payments").select("amount, debts!inner(direction)").eq("wallet_id", id),
+        supabase.from("balance_adjustments").select("amount").eq("wallet_id", id),
       ])
-      for (const r of [transactions, savings, debts, payments]) if (r.error) throw r.error
+      for (const r of [transactions, savings, debts, payments, adjustments]) if (r.error) throw r.error
 
-      const b: WalletBreakdown = { income: 0, expense: 0, transferIn: 0, transferOut: 0, savings: 0, debts: 0 }
+      const b: WalletBreakdown = {
+        income: 0,
+        expense: 0,
+        transferIn: 0,
+        transferOut: 0,
+        savings: 0,
+        debts: 0,
+        adjustments: 0,
+      }
+      for (const a of adjustments.data ?? []) b.adjustments += Number(a.amount)
       for (const t of transactions.data ?? []) {
         const amount = Number(t.amount)
         if (t.type === "income") b.income += amount

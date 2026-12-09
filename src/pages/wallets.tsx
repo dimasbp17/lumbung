@@ -6,6 +6,7 @@ import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { ReconcileForm } from "@/components/wallets/reconcile-form"
 import { WalletCard } from "@/components/wallets/wallet-card"
 import { WalletForm } from "@/components/wallets/wallet-form"
 import { useWallets } from "@/hooks/use-wallets"
@@ -20,11 +21,20 @@ export function WalletsPage() {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<WalletWithBalance | null>(null)
   const [formKey, setFormKey] = useState(0)
+  // Read from the live list so the balance updates while the sheet is open (e.g. after deleting an adjustment).
+  const [reconcileId, setReconcileId] = useState<string | null>(null)
+  const reconcileWallet = data.find((w) => w.id === reconcileId) ?? null
 
   const openSheet = (w: WalletWithBalance | null) => {
     setSelected(w)
     setFormKey((k) => k + 1)
     setOpen(true)
+  }
+
+  const openReconcile = (id: string) => {
+    setOpen(false)
+    setFormKey((k) => k + 1)
+    setReconcileId(id)
   }
 
   const total = data.reduce((s, w) => s + w.balance, 0)
@@ -78,7 +88,27 @@ export function WalletsPage() {
         title={selected ? "Ubah dompet" : "Tambah dompet"}
         description="Atur nama, jenis, saldo awal, warna, dan ikon dompet."
       >
-        <WalletForm key={formKey} wallet={selected} onDone={() => setOpen(false)} />
+        <WalletForm
+          key={formKey}
+          wallet={selected}
+          onDone={() => setOpen(false)}
+          onReconcile={selected ? () => openReconcile(selected.id) : undefined}
+        />
+      </ResponsiveSheet>
+
+      <ResponsiveSheet
+        open={reconcileWallet !== null}
+        onOpenChange={(next) => !next && setReconcileId(null)}
+        title="Cocokkan saldo"
+        description={
+          reconcileWallet
+            ? `Samakan saldo ${reconcileWallet.name} dengan jumlah uang yang sebenarnya.`
+            : ""
+        }
+      >
+        {reconcileWallet && (
+          <ReconcileForm key={formKey} wallet={reconcileWallet} onDone={() => setReconcileId(null)} />
+        )}
       </ResponsiveSheet>
     </>
   )

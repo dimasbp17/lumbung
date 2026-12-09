@@ -31,9 +31,11 @@ const defaultIcons: Record<WalletType, string> = {
 interface WalletFormProps {
   wallet?: WalletWithBalance | null
   onDone: () => void
+  /** Switches to "Cocokkan saldo" for the wallet being edited */
+  onReconcile?: () => void
 }
 
-export function WalletForm({ wallet, onDone }: WalletFormProps) {
+export function WalletForm({ wallet, onDone, onReconcile }: WalletFormProps) {
   const save = useSaveWallet()
   const remove = useDeleteWallet()
   const [name, setName] = useState(wallet?.name ?? "")
@@ -43,6 +45,14 @@ export function WalletForm({ wallet, onDone }: WalletFormProps) {
   const [initialBalance, setInitialBalance] = useState(wallet?.initial_balance ?? 0)
   const [nameError, setNameError] = useState<string>()
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const dirty =
+    wallet != null &&
+    (name !== wallet.name ||
+      type !== wallet.type ||
+      icon !== wallet.icon ||
+      color !== wallet.color ||
+      initialBalance !== wallet.initial_balance)
 
   const changeType = (next: WalletType) => {
     // The icon follows the type unless the user picked one themselves.
@@ -124,7 +134,7 @@ export function WalletForm({ wallet, onDone }: WalletFormProps) {
 
       {wallet ? (
         <>
-          <WalletBalanceSummary wallet={wallet} />
+          <WalletBalanceSummary wallet={wallet} onReconcile={onReconcile} reconcileBlocked={dirty} />
 
           <Field label="Saldo awal (saat mulai dicatat)" htmlFor="initial-balance">
             <AmountInput id="initial-balance" value={initialBalance} onChange={setInitialBalance} className="h-11" />
@@ -138,8 +148,9 @@ export function WalletForm({ wallet, onDone }: WalletFormProps) {
                 <strong className="tabular-nums">
                   {formatRupiah(wallet.balance - wallet.initial_balance + initialBalance)}
                 </strong>
-                . Untuk gaji, belanja, atau tarik tunai, gunakan <strong>Catat transaksi</strong> — jangan
-                mengubah saldo awal.
+                . Untuk gaji, belanja, atau tarik tunai, gunakan <strong>Catat transaksi</strong>. Untuk
+                menyamakan dengan uang yang sebenarnya, gunakan <strong>Cocokkan saldo</strong>. Jangan
+                mengubah saldo awal untuk keduanya.
               </p>
             )}
           </Field>

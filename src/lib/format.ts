@@ -11,6 +11,12 @@ export function formatRupiah(value: number): string {
   return `${sign}Rp ${numberFormat.format(Math.abs(value))}`
 }
 
+/** For changes: 25000 → "+Rp 25.000", -300 → "−Rp 300" (true minus sign), 0 → "Rp 0" */
+export function formatSignedRupiah(value: number): string {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : ""
+  return `${sign}Rp ${numberFormat.format(Math.abs(value))}`
+}
+
 /** "1.500.000" / "Rp 1.500.000" → 1500000. Keeps digits only. */
 export function parseNumber(text: string): number {
   const digits = text.replace(/\D/g, "")
