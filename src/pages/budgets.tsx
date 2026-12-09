@@ -25,7 +25,7 @@ import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Budget } from "@/types"
 
-/** At or above this ratio a budget is flagged as almost used up. */
+/** From this ratio up to (not including) 100% a budget is flagged as almost used up. */
 const WARNING_RATIO = 0.8
 
 export function BudgetsPage() {
@@ -158,6 +158,8 @@ export function BudgetsPage() {
                             <Badge variant="destructive">Terlampaui</Badge>
                           ) : r.committedRatio > 1 ? (
                             <Badge variant="destructive">Kurang untuk tagihan</Badge>
+                          ) : r.committedRatio === 1 ? (
+                            <Badge variant="outline">Habis</Badge>
                           ) : r.committedRatio >= WARNING_RATIO ? (
                             <Badge variant="secondary">Hampir habis</Badge>
                           ) : null}
