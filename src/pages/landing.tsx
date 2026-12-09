@@ -1,38 +1,18 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import {
   ArrowDownLeft,
-  ArrowRight,
+  ArrowLeftRight,
   ArrowUpRight,
-  BookOpen,
-  CalendarRange,
-  Camera,
-  Car,
-  DatabaseBackup,
+  Check,
   Download,
-  FileText,
-  GraduationCap,
   HandCoins,
-  HeartHandshake,
-  Home,
-  LockKeyhole,
-  Moon,
   PiggyBank,
-  Plane,
   Repeat,
-  ShieldCheck,
-  ShoppingBasket,
-  Sparkles,
-  Tags,
   Target,
-  Users,
-  Utensils,
-  Wallet,
-  Zap,
   type LucideIcon,
 } from "lucide-react"
 
-import { AnimatedLogo } from "@/components/common/animated-logo"
 import { IconBadge } from "@/components/common/icon-badge"
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Logo } from "@/components/layout/logo"
@@ -48,86 +28,52 @@ interface Feature {
   description: string
 }
 
-const features: Feature[] = [
-  {
-    icon: Users,
-    title: "Satu akun untuk berdua",
-    description:
-      "Suami dan istri memakai akun yang sama. Setiap transaksi mencatat siapa yang mencatatnya.",
-  },
-  {
-    icon: Zap,
-    title: "Catat dalam hitungan detik",
-    description:
-      "Tombol catat selalu terlihat. Pilih kategori dengan sekali ketuk, langsung tersimpan.",
-  },
-  {
-    icon: Wallet,
-    title: "Saldo dompet otomatis",
-    description:
-      "Tunai, rekening bank, dan e-wallet. Saldo dihitung sendiri, termasuk transfer dan tarik tunai.",
-  },
-  {
-    icon: CalendarRange,
-    title: "Periode ikut tanggal gajian",
-    description:
-      "Atur awal periode bulanan sesuai tanggal gajian, misalnya tanggal 25 sampai 24 bulan berikutnya.",
-  },
-  {
-    icon: Tags,
-    title: "Kategori sesuai kebutuhan",
-    description:
-      "Sudah tersedia kategori khas keluarga seperti arisan, cicilan, dan zakat. Bisa ditambah dan diubah.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Data tetap milik keluarga",
-    description:
-      "Setiap akun terpisah dan terlindungi. Hanya keluarga Anda yang bisa melihat catatannya.",
-  },
-]
-
-const steps = [
-  {
-    title: "Daftar akun keluarga",
-    description: "Profil Suami, Istri, dompet tunai, dan kategori bawaan langsung disiapkan.",
-  },
-  {
-    title: "Atur dompet & periode",
-    description: "Tambahkan rekening dan e-wallet beserta saldo awalnya, lalu pilih tanggal gajian.",
-  },
-  {
-    title: "Catat setiap transaksi",
-    description: "Lihat ke mana uang pergi lewat ringkasan dan grafik pengeluaran per kategori.",
-  },
-]
-
 const planning: Feature[] = [
-  { icon: Target, title: "Anggaran", description: "Batas belanja per kategori setiap periode, lengkap dengan peringatan saat hampir habis." },
-  { icon: PiggyBank, title: "Tujuan tabungan", description: "Menabung untuk mudik, sekolah, atau umrah — terlihat berapa yang perlu disisihkan tiap bulan." },
-  { icon: Repeat, title: "Tagihan rutin", description: "Listrik, SPP, dan cicilan muncul saat jatuh tempo. Catat dengan sekali ketuk." },
-  { icon: HandCoins, title: "Utang-piutang", description: "Catat pinjaman ke dan dari orang lain beserta cicilannya sampai lunas." },
+  {
+    icon: Target,
+    title: "Anggaran",
+    description: "Batas belanja per kategori setiap periode, lengkap dengan peringatan saat hampir habis.",
+  },
+  {
+    icon: PiggyBank,
+    title: "Tujuan tabungan",
+    description: "Menabung untuk mudik, sekolah, atau umrah. Terlihat berapa yang perlu disisihkan tiap bulan.",
+  },
+  {
+    icon: Repeat,
+    title: "Tagihan rutin",
+    description: "Listrik, SPP, dan cicilan muncul saat jatuh tempo. Catat dengan sekali ketuk.",
+  },
+  {
+    icon: HandCoins,
+    title: "Utang-piutang",
+    description: "Catat pinjaman ke dan dari orang lain beserta cicilannya sampai lunas.",
+  },
 ]
 
-const comingSoon: Feature[] = [
-  { icon: FileText, title: "Laporan & ekspor", description: "Laporan bulanan dan tahunan, ekspor Excel dan PDF." },
-  { icon: DatabaseBackup, title: "Cadangan data", description: "Backup dan pulihkan seluruh catatan keluarga." },
-  { icon: Camera, title: "Foto struk", description: "Lampirkan foto struk belanja pada transaksi." },
-  { icon: LockKeyhole, title: "Kunci PIN", description: "Amankan aplikasi di HP dengan PIN." },
+const comingSoon = [
+  { title: "Laporan & ekspor", description: "Laporan bulanan dan tahunan, ekspor Excel dan PDF." },
+  { title: "Cadangan data", description: "Backup dan pulihkan seluruh catatan keluarga." },
+  { title: "Foto struk", description: "Lampirkan foto struk belanja pada transaksi." },
+  { title: "Kunci PIN", description: "Amankan aplikasi di HP dengan PIN." },
 ]
 
-/** Everyday family spending, scrolling past in the marquee strip. */
-const marqueeItems: { icon: LucideIcon; label: string }[] = [
-  { icon: ShoppingBasket, label: "Belanja dapur" },
-  { icon: HeartHandshake, label: "Arisan" },
-  { icon: GraduationCap, label: "SPP anak" },
-  { icon: Moon, label: "Zakat & sedekah" },
-  { icon: Car, label: "Cicilan motor" },
-  { icon: Zap, label: "Listrik & air" },
-  { icon: Plane, label: "Mudik lebaran" },
-  { icon: Home, label: "Kontrakan" },
-  { icon: Utensils, label: "Makan di luar" },
-  { icon: PiggyBank, label: "Tabungan umrah" },
+/** The expense categories every new account starts with (see setup_new_account in the initial migration). */
+const defaultExpenseCategories = [
+  { icon: "utensils", color: "#f97316", name: "Makan & Minum" },
+  { icon: "shopping-basket", color: "#84cc16", name: "Belanja Dapur" },
+  { icon: "car", color: "#0ea5e9", name: "Transportasi" },
+  { icon: "zap", color: "#eab308", name: "Listrik & Air" },
+  { icon: "wifi", color: "#6366f1", name: "Internet & Pulsa" },
+  { icon: "graduation-cap", color: "#8b5cf6", name: "Pendidikan" },
+  { icon: "heart-pulse", color: "#ef4444", name: "Kesehatan" },
+  { icon: "credit-card", color: "#64748b", name: "Cicilan" },
+  { icon: "users", color: "#14b8a6", name: "Arisan" },
+  { icon: "hand-heart", color: "#22c55e", name: "Zakat/Sedekah/Donasi" },
+  { icon: "clapperboard", color: "#ec4899", name: "Hiburan" },
+  { icon: "shirt", color: "#a855f7", name: "Pakaian" },
+  { icon: "baby", color: "#f59e0b", name: "Kebutuhan Anak" },
+  { icon: "package", color: "#78716c", name: "Lain-lain" },
 ]
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -139,11 +85,21 @@ const previewTransactions = [
   { icon: "graduation-cap", color: "#8b5cf6", name: "Pendidikan", note: "SPP anak", amount: 350_000, by: "Istri", byColor: "#db2777" },
 ]
 
+/** Illustrative wallets; together they add up to the total in the hero preview. */
+const previewWallets = [
+  { icon: "landmark", color: "#2563eb", name: "Rekening bank", balance: 9_800_000 },
+  { icon: "smartphone", color: "#0891b2", name: "E-wallet", balance: 2_000_000 },
+  { icon: "banknote", color: "#16a34a", name: "Dompet Tunai", balance: 650_000 },
+]
+
+const PAYDAY = 25
+const calendarDays = [22, 23, 24, 25, 26, 27, 28]
+
 function AppPreview() {
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-sm animate-rise anim-delay-200 lg:mr-0">
-      {/* Floating chip: income */}
-      <div className="absolute -top-5 -left-4 z-10 animate-float rounded-2xl bg-card p-3 pr-4 text-card-foreground shadow-elevated sm:-left-10">
+    <div aria-hidden className="relative mx-auto w-full max-w-sm lg:mr-0">
+      {/* Chip: income */}
+      <div className="absolute -top-5 -left-4 z-10 rounded-2xl bg-card p-3 pr-4 text-card-foreground shadow-elevated sm:-left-10">
         <div className="flex items-center gap-2.5">
           <span className="flex size-9 items-center justify-center rounded-full bg-lime text-lime-foreground">
             <ArrowDownLeft className="size-4.5" strokeWidth={2.5} />
@@ -155,19 +111,19 @@ function AppPreview() {
         </div>
       </div>
 
-      {/* Floating chip: budget */}
-      <div className="absolute -right-3 bottom-24 z-10 w-44 animate-float-slow rounded-2xl bg-card p-3 text-card-foreground shadow-elevated anim-delay-1500 sm:-right-10">
+      {/* Chip: budget */}
+      <div className="absolute -right-3 bottom-24 z-10 w-44 rounded-2xl bg-card p-3 text-card-foreground shadow-elevated sm:-right-10">
         <p className="flex items-center justify-between text-xs">
           <span className="font-semibold">Anggaran dapur</span>
           <span className="text-muted-foreground tabular-nums">72%</span>
         </p>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-[72%] rounded-full bg-linear-to-r from-primary to-lime" />
+          <div className="h-full w-[72%] rounded-full bg-primary" />
         </div>
       </div>
 
       {/* Balance card */}
-      <div className="glass relative overflow-hidden rounded-[1.75rem] p-5 text-white">
+      <div className="rounded-[1.75rem] bg-white/7 p-5 text-white ring-1 ring-white/12">
         <p className="text-sm text-white/70">Total saldo semua dompet</p>
         <p className="mt-1 font-heading text-3xl font-extrabold tracking-tight tabular-nums">
           {formatRupiah(12_450_000)}
@@ -188,7 +144,7 @@ function AppPreview() {
         </div>
       </div>
 
-      {/* Transactions */}
+      {/* Transactions, each tagged with who recorded it */}
       <div className="mt-3 space-y-0.5 rounded-[1.75rem] bg-card p-2 text-card-foreground shadow-elevated">
         {previewTransactions.map((t) => (
           <div key={t.name} className="flex items-center gap-3 rounded-xl px-2.5 py-2.5">
@@ -213,26 +169,50 @@ function AppPreview() {
   )
 }
 
-/** Small pill above a section title. */
-function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+/** The payday-based period, shown as a week strip with the start day picked. */
+function PeriodPreview() {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold tracking-wide text-accent-foreground uppercase",
-        className
-      )}
-    >
-      {children}
-    </span>
+    <div aria-hidden className="surface mx-auto w-full max-w-sm p-5 sm:p-6">
+      <p className="text-sm font-semibold">Awal periode: tanggal {PAYDAY}</p>
+      <div className="mt-4 grid grid-cols-7 gap-1.5">
+        {calendarDays.map((day) => (
+          <span
+            key={day}
+            className={cn(
+              "flex aspect-square items-center justify-center rounded-xl text-sm tabular-nums",
+              day === PAYDAY ? "bg-primary font-bold text-primary-foreground" : "bg-muted text-muted-foreground"
+            )}
+          >
+            {day}
+          </span>
+        ))}
+      </div>
+      <div className="mt-5 flex items-center justify-between gap-3 border-t pt-4 text-sm">
+        <span className="text-muted-foreground">Periode berjalan</span>
+        <span className="font-semibold tabular-nums">25 Nov – 24 Des 2026</span>
+      </div>
+    </div>
   )
 }
 
-function SectionHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+/** Wallet balances plus a cash withdrawal moving money between two of them. */
+function WalletPreview() {
   return (
-    <div className="reveal mx-auto mb-10 max-w-2xl space-y-3 text-center">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
-      {description && <p className="text-muted-foreground">{description}</p>}
+    <div aria-hidden className="surface mx-auto w-full max-w-sm p-2">
+      {previewWallets.map((w) => (
+        <div key={w.name} className="flex items-center gap-3 px-3 py-3">
+          <IconBadge icon={w.icon} color={w.color} shape="square" />
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{w.name}</span>
+          <span className="text-sm font-semibold whitespace-nowrap tabular-nums">{formatRupiah(w.balance)}</span>
+        </div>
+      ))}
+      <div className="m-1 mt-2 flex items-center gap-3 rounded-2xl bg-secondary px-3 py-3 text-sm">
+        <ArrowLeftRight className="size-4 shrink-0 text-primary" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Tarik tunai {formatRupiah(500_000)}</span>
+          <span className="block text-xs text-muted-foreground">Rekening bank ke Dompet Tunai</span>
+        </span>
+      </div>
     </div>
   )
 }
@@ -253,18 +233,15 @@ export function LandingPage() {
   const { session } = useAuth()
   const signedIn = Boolean(session)
   const scrolled = useScrolled()
-  const [featured, ...otherFeatures] = features
 
   return (
     <div className="relative min-h-svh overflow-x-clip">
-      {/* Header: a floating pill that turns glassy once the page scrolls */}
+      {/* Header: blurred only once content scrolls under it, so the links stay readable */}
       <header className="sticky top-0 z-30 px-3 pt-3">
         <div
           className={cn(
             "mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full pr-2 pl-3 transition-[background-color,box-shadow] duration-300 md:pl-4",
-            scrolled
-              ? "bg-card/75 shadow-elevated ring-1 ring-foreground/5 backdrop-blur-xl"
-              : "bg-transparent"
+            scrolled ? "bg-card/80 shadow-soft ring-1 ring-foreground/5 backdrop-blur-xl" : "bg-transparent"
           )}
         >
           <Link to="/" className="flex items-center gap-2.5">
@@ -274,7 +251,7 @@ export function LandingPage() {
           <nav className="flex items-center gap-1.5">
             {signedIn ? (
               <Button nativeButton={false} render={<Link to="/beranda" />}>
-                Buka Beranda <ArrowRight />
+                Buka Beranda
               </Button>
             ) : (
               <>
@@ -291,23 +268,12 @@ export function LandingPage() {
       </header>
 
       <main>
-        {/* Hero: an ink panel inset from the page edges */}
+        {/* Hero: a deep forest panel inset from the page edges */}
         <section className="px-3 pt-3">
-          <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-hero md:rounded-[2.5rem]">
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
-            <div aria-hidden className="pointer-events-none absolute -top-32 right-0 -z-10 size-96 animate-drift rounded-full bg-lime/20 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-20 -z-10 size-[28rem] animate-drift rounded-full bg-emerald-500/25 blur-3xl anim-delay-5000" />
-
-            <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 pb-16 md:px-8 md:pt-20 md:pb-24 lg:grid-cols-[1.1fr_1fr]">
+          <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink text-ink-foreground md:rounded-[2.5rem]">
+            <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-14 pb-16 md:px-8 md:pt-20 md:pb-24 lg:grid-cols-[1.1fr_1fr]">
               <div className="space-y-7 text-center lg:text-left">
-                <span className="glass inline-flex animate-rise items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 text-sm text-white/85">
-                  <span className="relative flex size-2">
-                    <span className="absolute inset-0 animate-ping-soft rounded-full bg-lime" />
-                    <span className="relative size-2 rounded-full bg-lime" />
-                  </span>
-                  Gratis untuk keluarga Indonesia
-                </span>
-                <h1 className="animate-rise text-[2.6rem] leading-[1.05] font-extrabold tracking-tight anim-delay-80 sm:text-6xl">
+                <h1 className="text-[2.6rem] leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
                   Catat keuangan keluarga,{" "}
                   <span className="relative inline-block text-lime">
                     bersama-sama.
@@ -321,25 +287,24 @@ export function LandingPage() {
                     </svg>
                   </span>
                 </h1>
-                <p className="mx-auto max-w-lg animate-rise text-lg text-white/70 anim-delay-160 lg:mx-0">
-                  Lumbung membantu suami dan istri mencatat pemasukan, pengeluaran, dan saldo
-                  setiap dompet di satu tempat — supaya tahu ke mana uang keluarga pergi.
+                <p className="mx-auto max-w-lg text-lg text-white/75 lg:mx-0">
+                  Lumbung membantu suami dan istri mencatat pemasukan, pengeluaran, dan saldo setiap dompet di
+                  satu tempat, supaya tahu ke mana uang keluarga pergi.
                 </p>
-                <div className="flex animate-rise flex-col gap-3 anim-delay-240 sm:flex-row sm:justify-center lg:justify-start">
+                <div className="flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
                   {signedIn ? (
                     <Button variant="lime" size="lg" className="h-13 px-7 text-base" nativeButton={false} render={<Link to="/beranda" />}>
-                      Buka Beranda <ArrowRight />
+                      Buka Beranda
                     </Button>
                   ) : (
                     <>
-                      <Button variant="lime" size="lg" className="group h-13 px-7 text-base" nativeButton={false} render={<Link to="/daftar" />}>
-                        Mulai sekarang
-                        <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
+                      <Button variant="lime" size="lg" className="h-13 px-7 text-base" nativeButton={false} render={<Link to="/daftar" />}>
+                        Daftar akun keluarga
                       </Button>
                       <Button
                         size="lg"
                         variant="ghost"
-                        className="h-13 px-7 text-base text-white ring-1 ring-white/20 hover:bg-white/10 hover:text-white"
+                        className="h-13 px-7 text-base text-white ring-1 ring-white/25 hover:bg-white/10 hover:text-white active:bg-white/15"
                         nativeButton={false}
                         render={<Link to="/masuk" />}
                       >
@@ -348,13 +313,13 @@ export function LandingPage() {
                     </>
                   )}
                 </div>
-                <div className="flex animate-rise items-center justify-center gap-3 text-sm text-white/70 anim-delay-320 lg:justify-start">
+                <p className="flex items-center justify-center gap-3 text-sm text-white/75 lg:justify-start">
                   <span className="flex -space-x-2">
                     <MemberAvatar name="Suami" color="#2563eb" className="ring-2 ring-ink" />
                     <MemberAvatar name="Istri" color="#db2777" className="ring-2 ring-ink" />
                   </span>
-                  Satu akun, dipakai berdua
-                </div>
+                  Gratis, satu akun dipakai berdua
+                </p>
               </div>
 
               <AppPreview />
@@ -362,167 +327,112 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Marquee of everyday spending */}
-        <section aria-label="Contoh kategori" className="relative overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-          <div className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
-            {[0, 1].map((copy) => (
-              <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex gap-3">
-                {marqueeItems.map(({ icon: Icon, label }) => (
-                  <li
-                    key={label}
-                    className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium whitespace-nowrap shadow-soft"
-                  >
-                    <Icon className="size-4 text-primary" />
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </section>
-
-        {/* Features: bento grid */}
-        <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-          <SectionHeading
-            eyebrow="Fitur"
-            title="Dibuat untuk keuangan rumah tangga"
-            description="Bukan aplikasi akuntansi yang rumit. Cukup yang dibutuhkan keluarga setiap hari."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {/* Featured card */}
-            <div className="reveal relative isolate overflow-hidden rounded-[1.75rem] bg-hero p-7 sm:col-span-2 lg:row-span-2">
-              <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-lime text-lime-foreground">
-                <featured.icon className="size-6" />
-              </span>
-              <h3 className="mt-5 text-2xl font-extrabold sm:text-3xl">{featured.title}</h3>
-              <p className="mt-2 max-w-md text-white/70">{featured.description}</p>
-              <div aria-hidden className="mt-8 grid max-w-md gap-2">
-                {[
-                  { name: "Istri", color: "#db2777", what: "Belanja Dapur", amount: 185_000, delay: "" },
-                  { name: "Suami", color: "#2563eb", what: "Bensin motor", amount: 40_000, delay: "anim-delay-1200" },
-                ].map((r) => (
-                  <div key={r.name} className={cn("glass flex animate-float-slow items-center gap-3 rounded-2xl p-3", r.delay)}>
-                    <MemberAvatar name={r.name} color={r.color} />
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block font-semibold">{r.what}</span>
-                      <span className="block text-xs text-white/60">Dicatat oleh {r.name}</span>
-                    </span>
-                    <span className="text-sm font-semibold tabular-nums">−{formatRupiah(r.amount)}</span>
-                  </div>
-                ))}
-              </div>
+        {/* The two things that set Lumbung apart, each next to what it looks like */}
+        <section className="mx-auto max-w-6xl space-y-20 px-4 py-20 md:space-y-28 md:px-6 md:py-28">
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+            <div className="space-y-4">
+              <h2 className="text-3xl font-extrabold sm:text-4xl">Periode ikut tanggal gajian</h2>
+              <p className="max-w-md text-muted-foreground">
+                Gaji masuk tanggal 25? Periode bulanan dimulai tanggal 25 dan berakhir tanggal 24 bulan
+                berikutnya. Ringkasan, anggaran, dan grafik mengikuti periode ini, bukan kalender.
+              </p>
             </div>
+            <PeriodPreview />
+          </div>
 
-            {otherFeatures.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="surface reveal group space-y-3 p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-elevated"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground transition-colors duration-300 group-hover:bg-ink group-hover:text-lime">
-                  <Icon className="size-5" />
-                </span>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="text-sm text-muted-foreground">{description}</p>
-              </div>
-            ))}
-
-            {/* User guide */}
-            <div className="reveal flex flex-col justify-between gap-5 rounded-[1.75rem] bg-lime p-6 text-lime-foreground">
-              <span className="flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-lime-foreground text-lime">
-                  <BookOpen className="size-5" />
-                </span>
-                <span>
-                  <span className="block text-lg font-bold">Buku panduan</span>
-                  <span className="block text-sm opacity-75">Setiap fitur, langkah demi langkah (PDF).</span>
-                </span>
-              </span>
-              <Button
-                size="lg"
-                className="bg-lime-foreground text-lime shadow-none hover:bg-lime-foreground/90"
-                nativeButton={false}
-                render={<a href={USER_GUIDE_URL} download={USER_GUIDE_FILE_NAME} />}
-              >
-                <Download /> Unduh panduan
-              </Button>
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+            <div className="space-y-4 md:order-2">
+              <h2 className="text-3xl font-extrabold sm:text-4xl">Saldo setiap dompet dihitung sendiri</h2>
+              <p className="max-w-md text-muted-foreground">
+                Tunai, rekening bank, dan e-wallet punya saldonya masing-masing. Transfer dan tarik tunai
+                memindahkan uang antardompet tanpa tercatat sebagai pengeluaran.
+              </p>
+            </div>
+            <div className="md:order-1">
+              <WalletPreview />
             </div>
           </div>
         </section>
 
-        {/* Planning features */}
-        <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-          <SectionHeading
-            eyebrow="Perencanaan"
-            title="Rencanakan, bukan hanya mencatat"
-            description="Atur batas belanja, kumpulkan tabungan, dan jangan lewatkan tagihan."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Default categories: the real list a new account starts with */}
+        <section className="border-y bg-card/60">
+          <div className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-20">
+            <div className="max-w-2xl space-y-3">
+              <h2 className="text-3xl font-extrabold sm:text-4xl">Kategori khas rumah tangga, sudah siap</h2>
+              <p className="text-muted-foreground">
+                Saat mencatat, cukup ketuk kategorinya. Daftar di bawah ini langsung tersedia begitu akun dibuat,
+                dan bisa ditambah atau diubah sesuai kebutuhan keluarga.
+              </p>
+            </div>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {defaultExpenseCategories.map((c) => (
+                <li key={c.name} className="flex items-center gap-2 rounded-full border bg-card py-1.5 pr-4 pl-1.5 text-sm font-medium">
+                  <IconBadge icon={c.icon} color={c.color} size="sm" />
+                  {c.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Planning: heading on the left, the four tools as a plain list on the right */}
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-[1fr_1.4fr] md:gap-16 md:px-6 md:py-28">
+          <div className="space-y-3 md:sticky md:top-24 md:self-start">
+            <h2 className="text-3xl font-extrabold sm:text-4xl">Rencanakan, bukan hanya mencatat</h2>
+            <p className="text-muted-foreground">Atur batas belanja, kumpulkan tabungan, dan jangan lewatkan tagihan.</p>
+          </div>
+          <ul className="divide-y border-y">
             {planning.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="surface reveal group relative space-y-3 overflow-hidden p-6 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-elevated"
-              >
-                <div aria-hidden className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full bg-lime/0 blur-2xl transition-colors duration-500 group-hover:bg-lime/40" />
-                <span className="relative flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+              <li key={title} className="flex gap-4 py-6">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
                   <Icon className="size-5" />
                 </span>
-                <h3 className="relative text-lg font-bold">{title}</h3>
-                <p className="relative text-sm text-muted-foreground">{description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-          <SectionHeading eyebrow="Cara mulai" title="Mulai dalam tiga langkah" />
-          <ol className="relative grid gap-4 md:grid-cols-3">
-            {/* Dashed line connecting the steps (desktop) */}
-            <div aria-hidden className="pointer-events-none absolute top-12 right-[16%] left-[16%] hidden border-t-2 border-dashed border-primary/25 md:block" />
-            {steps.map((step, i) => (
-              <li key={step.title} className="surface reveal relative p-6">
-                <span className="flex size-12 items-center justify-center rounded-full bg-ink font-heading text-lg font-extrabold text-lime ring-4 ring-background">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-4 text-lg font-bold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+                <div>
+                  <h3 className="text-lg font-bold">{title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+                </div>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
 
-        {/* Coming soon */}
-        <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-          <SectionHeading eyebrow="Segera hadir" title="Yang sedang disiapkan" description="Fitur berikutnya untuk Lumbung." />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {comingSoon.map(({ icon: Icon, title, description }) => (
-              <div key={title} className="reveal rounded-[1.5rem] border-2 border-dashed p-5">
-                <span className="flex items-center justify-between">
-                  <Icon className="size-5 text-muted-foreground" />
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[0.7rem] font-semibold text-muted-foreground">
-                    <Sparkles className="size-3" /> Segera
-                  </span>
-                </span>
-                <h3 className="mt-3 font-bold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-              </div>
-            ))}
+        {/* Guide download and the roadmap, side by side */}
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-20 md:grid-cols-2 md:px-6">
+          <div className="flex flex-col items-start gap-4 rounded-[1.75rem] bg-lime p-7 text-lime-foreground">
+            <h2 className="text-2xl font-extrabold">Buku panduan</h2>
+            <p className="max-w-sm opacity-80">Setiap fitur dijelaskan langkah demi langkah dalam satu file PDF.</p>
+            <Button
+              size="lg"
+              className="mt-auto bg-lime-foreground text-lime shadow-none hover:bg-lime-foreground/90"
+              nativeButton={false}
+              render={<a href={USER_GUIDE_URL} download={USER_GUIDE_FILE_NAME} />}
+            >
+              <Download /> Unduh panduan
+            </Button>
+          </div>
+
+          <div className="space-y-4 md:py-7">
+            <h2 className="text-2xl font-extrabold">Sedang disiapkan</h2>
+            <dl className="space-y-3 text-sm">
+              {comingSoon.map((item) => (
+                <div key={item.title}>
+                  <dt className="font-semibold">{item.title}</dt>
+                  <dd className="text-muted-foreground">{item.description}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* Closing CTA */}
-        <section className="px-3 pt-6 pb-16">
-          <div className="reveal relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-hero px-6 py-14 text-center md:rounded-[2.5rem] md:py-20">
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-32 left-1/2 -z-10 size-96 -translate-x-1/2 animate-drift rounded-full bg-lime/20 blur-3xl" />
-            <div className="mx-auto max-w-xl space-y-6">
-              <AnimatedLogo variant="intro" className="mx-auto size-16" />
+        {/* Closing CTA: what is ready the moment the account exists */}
+        <section className="px-3 pb-16">
+          <div className="mx-auto grid max-w-6xl gap-10 rounded-[2rem] bg-ink px-6 py-14 text-ink-foreground md:grid-cols-[1.2fr_1fr] md:items-center md:rounded-[2.5rem] md:px-12 md:py-16">
+            <div className="space-y-5">
               <h2 className="text-3xl font-extrabold sm:text-5xl">
                 Isi <span className="text-lime">lumbung</span> keluarga mulai hari ini
               </h2>
-              <p className="text-white/70">
-                Daftar satu akun, pakai berdua. Profil, dompet, dan kategori langsung siap.
+              <p className="max-w-md text-white/75">
+                Setiap akun terpisah. Hanya keluarga Anda yang bisa melihat catatannya.
               </p>
               <Button
                 variant="lime"
@@ -531,8 +441,21 @@ export function LandingPage() {
                 nativeButton={false}
                 render={<Link to={signedIn ? "/beranda" : "/daftar"} />}
               >
-                {signedIn ? "Buka Beranda" : "Daftar akun keluarga"} <ArrowRight />
+                {signedIn ? "Buka Beranda" : "Daftar akun keluarga"}
               </Button>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-white/75">Langsung disiapkan saat daftar:</p>
+              <ul className="mt-3 space-y-2.5">
+                {["Profil Suami dan Istri", "Dompet Tunai", "Kategori pemasukan dan pengeluaran"].map((item) => (
+                  <li key={item} className="flex items-center gap-3">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lime text-lime-foreground">
+                      <Check className="size-3.5" strokeWidth={3} />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
@@ -542,13 +465,13 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row md:px-6">
           <span className="flex items-center gap-2">
             <Logo className="size-6" />
-            Lumbung — catatan keuangan keluarga
+            Lumbung, catatan keuangan keluarga
           </span>
           <span className="flex items-center gap-4">
             <a
               href={USER_GUIDE_URL}
               download={USER_GUIDE_FILE_NAME}
-              className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
             >
               <Download className="size-4" /> Panduan (PDF)
             </a>
