@@ -97,6 +97,9 @@ cukup daftar akun baru.
   - Data tiap akun terisolasi dengan Row Level Security
 - **Dompet**: Tunai, Rekening Bank, E-Wallet, Lainnya — nama, ikon, warna, saldo awal;
   saldo dihitung otomatis; transfer antar dompet tidak dihitung sebagai pemasukan/pengeluaran
+  - **Cocokkan saldo**: isi saldo sebenarnya, selisihnya dicatat sebagai penyesuaian saldo
+    (tabel `balance_adjustments`, fungsi `reconcile_wallet_balance`). Penyesuaian hanya mengubah
+    saldo dompet, tidak masuk pemasukan, pengeluaran, anggaran, atau grafik
 - **Transaksi**: pemasukan, pengeluaran, transfer; tambah/ubah/hapus (dengan konfirmasi);
   tampilan **Per kategori** (per hari, lalu per kategori; ketuk untuk riwayat kategori itu) atau
   **Semua transaksi** dikelompokkan per tanggal dengan total harian; navigasi per periode;
@@ -153,7 +156,7 @@ Laporan bulanan/tahunan, ekspor CSV/Excel/PDF, backup & restore, foto struk, kun
   View `wallet_balances` memakai `security_invoker` sehingga RLS tetap berlaku.
 - **Saldo dompet** = saldo awal + pemasukan − pengeluaran ± transfer − setoran tabungan
   (+ penarikan) + utang diterima − pembayaran utang − piutang diberikan + piutang diterima,
-  tetapi hanya untuk catatan tabungan/utang yang memilih dompet.
+  tetapi hanya untuk catatan tabungan/utang yang memilih dompet, ditambah penyesuaian saldo.
 - **Tagihan rutin**: jadwal berikutnya dihitung dari tanggal acuan (`start_date`) agar tanggal
   akhir bulan tidak bergeser (31 Jan → 28 Feb → 31 Mar). Pencatatan memakai fungsi
   `record_recurring_transaction` sehingga transaksi dan jadwal berikutnya tersimpan bersamaan.

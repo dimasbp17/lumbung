@@ -479,16 +479,25 @@
   <tr><td><strong>Diisi oleh</strong></td><td>Anda, sekali saja saat membuat dompet</td><td>Dihitung otomatis</td></tr>
   <tr><td><strong>Berubah saat ada transaksi?</strong></td><td>Tidak</td><td>Ya</td></tr>
 </table>
-<p>Saat membuka sebuah dompet, Lumbung menampilkan saldo saat ini beserta rinciannya: saldo awal, pemasukan, pengeluaran, transfer, tabungan, dan utang-piutang.
+<p>Saat membuka sebuah dompet, Lumbung menampilkan saldo saat ini beserta rinciannya: saldo awal, pemasukan, pengeluaran, transfer, tabungan, utang-piutang, dan penyesuaian saldo.
   <strong>Jangan mengubah saldo awal</strong> untuk mencatat gaji atau belanja — catat sebagai transaksi agar ringkasan dan anggaran tetap benar.</p>
 <p>Rumus yang dipakai Lumbung:</p>
 <p style="padding: 3mm 4mm; background: var(--bg-soft); border-radius: 2mm">
   <strong>Saldo</strong> = saldo awal + pemasukan − pengeluaran ± transfer
-  ± setoran tabungan dan utang-piutang yang memakai dompet ini
+  ± setoran tabungan dan utang-piutang yang memakai dompet ini ± penyesuaian saldo
 </p>
-<div class="note warn">
-  <span class="label">Saldo berbeda dengan kenyataan?</span>
-  <p>Biasanya ada transaksi yang belum dicatat. Cara termudah: catat selisihnya sebagai pengeluaran atau pemasukan dengan kategori <em>Lain-lain</em> dan catatan "penyesuaian saldo".</p>
+<h3>Mencocokkan saldo</h3>
+<p>Saldo di Lumbung sesekali berbeda dengan uang yang sebenarnya: kembalian receh yang tidak disimpan, pembulatan, atau biaya admin yang lupa dicatat. Untuk menyamakannya:</p>
+<ol class="steps">
+  <li>Buka <span class="ui">Dompet</span> dan ketuk dompet yang ingin dicocokkan.</li>
+  <li>Tekan <span class="ui">Cocokkan saldo</span>.</li>
+  <li>Isi <strong>saldo sebenarnya</strong>, misalnya dari aplikasi bank atau hasil menghitung uang tunai. Lumbung langsung menampilkan selisihnya.</li>
+  <li>Tambahkan catatan bila perlu (misal "kembalian receh"), lalu tekan <span class="ui">Simpan penyesuaian</span>.</li>
+</ol>
+<p>Selisih dicatat sebagai <strong>penyesuaian saldo</strong>. Penyesuaian hanya mengubah saldo dompet: tidak dihitung sebagai pemasukan atau pengeluaran, sehingga ringkasan, grafik, dan anggaran tidak berubah. Sepuluh penyesuaian terakhir tampil di bawah form dan bisa dihapus bila salah ketik.</p>
+<div class="note">
+  <span class="label">Kapan mencocokkan?</span>
+  <p>Tidak perlu setiap hari. Rekening dan e-wallet mudah dicocokkan setiap kali Anda membuka aplikasi bank, atau menjelang gajian. Dompet tunai cukup sesekali, misalnya seminggu sekali. Kalau selisihnya besar, cek dulu apakah ada transaksi yang lupa dicatat.</p>
 </div>
 
 <h3>Transfer dan tarik tunai</h3>
