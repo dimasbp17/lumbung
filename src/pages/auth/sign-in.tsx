@@ -70,7 +70,7 @@ export function SignInPage() {
         </Field>
         <Link
           to="/lupa-password"
-          className="-mt-1 justify-self-end text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="-my-2 inline-flex min-h-11 items-center justify-self-end px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           Lupa kata sandi?
         </Link>
