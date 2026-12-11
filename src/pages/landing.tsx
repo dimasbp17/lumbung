@@ -21,7 +21,7 @@ import { Logo } from "@/components/layout/logo"
 import { Button } from "@/components/ui/button"
 import { useScrolled } from "@/hooks/use-scrolled"
 import { formatRupiah } from "@/lib/format"
-import { USER_GUIDE_FILE_NAME, USER_GUIDE_URL } from "@/lib/user-guide"
+import { USER_GUIDE_CHAPTERS, USER_GUIDE_FILE_NAME, USER_GUIDE_URL } from "@/lib/user-guide"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/providers/auth-context"
 
@@ -237,6 +237,45 @@ function WalletPreview() {
   )
 }
 
+/**
+ * The guide as an object: an open contents page (real chapter titles) behind
+ * a forest-green cover. It bleeds off the bottom of the card on purpose.
+ */
+function GuidePreview() {
+  return (
+    <div aria-hidden className="relative mx-auto h-56 w-52 shrink-0 @lg:mx-0">
+      {/* Contents page */}
+      <Reveal
+        effect="rise"
+        delay={250}
+        className="absolute top-2 left-0 h-64 w-40 -rotate-6 rounded-xl bg-card p-4 text-card-foreground shadow-elevated"
+      >
+        <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground">Daftar isi</p>
+        <ol className="mt-2 space-y-1.5 text-[0.7rem] leading-tight">
+          {USER_GUIDE_CHAPTERS.slice(0, 8).map((title, i) => (
+            <li key={title} className="flex gap-2">
+              <span className="w-4 shrink-0 text-right text-muted-foreground tabular-nums">{i + 1}</span>
+              <span className="truncate">{title}</span>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+      {/* Cover */}
+      <Reveal
+        effect="rise"
+        delay={400}
+        className="absolute top-6 right-0 flex h-60 w-36 rotate-6 flex-col overflow-hidden rounded-xl bg-ink p-4 text-ink-foreground shadow-elevated"
+      >
+        <TerraceLines className="absolute inset-0 size-full text-white/10" />
+        <Logo className="relative size-8" />
+        <p className="relative mt-auto text-xs text-lime">Panduan pengguna</p>
+        <p className="relative font-heading text-xl font-extrabold tracking-tight">Lumbung</p>
+        <span className="relative mt-3 h-1 w-10 rounded-full bg-lime" />
+      </Reveal>
+    </div>
+  )
+}
+
 export function LandingPage() {
   const { session } = useAuth()
   const signedIn = Boolean(session)
@@ -430,19 +469,35 @@ export function LandingPage() {
         <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-20 md:grid-cols-2 md:px-6">
           <Reveal
             effect="pop"
-            className="relative isolate flex flex-col items-start gap-4 overflow-hidden rounded-[1.75rem] bg-lime p-7 text-lime-foreground"
+            className="@container relative isolate overflow-hidden rounded-[1.75rem] bg-lime px-7 pt-7 text-lime-foreground"
           >
-            <RiceSprig className="absolute -right-4 -bottom-6 -z-10 h-56 text-lime-foreground/12" />
-            <h2 className="text-2xl font-extrabold">Buku panduan</h2>
-            <p className="max-w-sm opacity-80">Setiap fitur dijelaskan langkah demi langkah dalam satu file PDF.</p>
-            <Button
-              size="lg"
-              className="mt-auto bg-lime-foreground text-lime shadow-none hover:bg-lime-foreground/90"
-              nativeButton={false}
-              render={<a href={USER_GUIDE_URL} download={USER_GUIDE_FILE_NAME} />}
-            >
-              <Download /> Unduh panduan
-            </Button>
+            {/* Ornaments: the rice sprig motif and a faint terrace contour behind the text */}
+            <TerraceLines className="absolute inset-0 -z-10 size-full text-lime-foreground/[0.07]" />
+            <RiceSprig className="absolute -top-6 -right-6 -z-10 h-44 rotate-12 text-lime-foreground/15" />
+
+            {/* Side by side only when the card itself is wide enough */}
+            <div className="grid h-full content-between gap-6 @lg:grid-cols-[1fr_auto] @lg:items-end">
+              <div className="flex flex-col items-start gap-4 @lg:self-stretch @lg:pb-7">
+                <h2 className="text-2xl font-extrabold">Buku panduan</h2>
+                <p className="max-w-sm opacity-80">Setiap fitur dijelaskan langkah demi langkah dalam satu file PDF.</p>
+                <ul className="flex flex-wrap gap-1.5 text-xs font-semibold">
+                  {["PDF", `${USER_GUIDE_CHAPTERS.length} bab`, "Bisa dicetak"].map((fact) => (
+                    <li key={fact} className="rounded-full bg-lime-foreground/10 px-2.5 py-1">
+                      {fact}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  size="lg"
+                  className="mt-auto bg-lime-foreground text-lime shadow-none hover:bg-lime-foreground/90"
+                  nativeButton={false}
+                  render={<a href={USER_GUIDE_URL} download={USER_GUIDE_FILE_NAME} />}
+                >
+                  <Download /> Unduh panduan
+                </Button>
+              </div>
+              <GuidePreview />
+            </div>
           </Reveal>
 
           <div className="space-y-4 md:py-7">
