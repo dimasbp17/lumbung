@@ -30,7 +30,9 @@ Pilih salah satu:
    untuk foto struk beserta aturan aksesnya. Migrasi Fase 4
    (`20261211010000_phase4_households.sql`) mengubah aturan akses semua tabel menjadi per akun
    keluarga; data lama tetap utuh dan setiap akun yang sudah ada otomatis menjadi pemilik
-   keluarganya sendiri.
+   keluarganya sendiri. Migrasi Fase 5 (`20261211020000_phase5_planning.sql`) menambah split
+   transaksi, cicilan, aset, dan riwayat kekayaan bersih; transaksi lama yang dulu dicatat dari
+   tagihan rutin otomatis ditautkan ke tagihannya.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -191,6 +193,27 @@ cukup daftar akun baru.
   ringkasan per perangkat; ketuk untuk membuka Tagihan rutin. Di iPhone/iPad hanya setelah
   Lumbung dipasang ke layar utama (iOS 16.4+)
 
+### ✅ Fase 5: Perencanaan (selesai)
+
+- **Split transaksi**: satu belanja bisa dibagi ke beberapa kategori (tombol **Bagi ke beberapa
+  kategori** di form, maksimal 10 bagian). Jumlah semua bagian harus sama dengan nominal. Setiap
+  bagian dihitung di anggaran dan laporan sesuai kategorinya; di daftar transaksi tampil sebagai
+  satu baris. Bisa dicatat offline, dan bisa dikembalikan menjadi satu kategori
+- **Cicilan** (`/cicilan`): KPR, kendaraan, kartu kredit, paylater, pinjaman. Isi cicilan per bulan,
+  tenor, tanggal cicilan ke-1, dan berapa kali sudah dibayar sebelum dicatat. Tagihannya dibuat
+  otomatis (muncul di Tagihan rutin, Tagihan terdekat, dan pengingat push). **Bayar cicilan ke-N**
+  mencatat pengeluaran dari dompet yang dipilih; menghapus pembayaran membuat cicilan itu kembali
+  belum dibayar. Menampilkan sisa, progres, dan bulan lunas
+- **Kekayaan bersih** (`/kekayaan`): saldo dompet + tabungan + aset lain + piutang − utang − sisa
+  cicilan. Aset (emas, reksa dana, saham, deposito, properti, kendaraan) dicatat dengan riwayat
+  nilai; **Perbarui nilai** menambah nilai baru tanpa menghapus yang lama. Grafik 12 bulan terakhir
+  dan perubahan dari akhir bulan lalu
+- **Proyeksi arus kas** (`/proyeksi`): perkiraan saldo semua dompet sampai akhir periode, 30 hari,
+  atau 90 hari, dari tagihan rutin, cicilan, pemasukan rutin, dan rata-rata belanja harian 90 hari
+  terakhir (di luar tagihan dan cicilan). Memberi peringatan bila saldo diperkirakan minus beserta
+  saran pengurangan belanja per hari; angka belanja harian bisa diubah untuk mencoba skenario.
+  Ringkasannya tampil di Beranda
+
 ---
 
 ## Catatan teknis
@@ -222,6 +245,20 @@ cukup daftar akun baru.
   terkirim, jadi tidak ada transaksi ganda. Antrean disimpan per login; login lain di perangkat
   yang sama tidak mengirimnya. Saat offline dengan token kedaluwarsa, sesi yang tersimpan tetap
   dipakai sampai bisa diperbarui.
+- **Split transaksi**: setiap bagian adalah baris transaksi biasa dengan `split_id` yang sama, jadi
+  saldo, anggaran, dan laporan tidak perlu logika khusus. Simpan, ubah, dan kembali ke satu kategori
+  lewat fungsi `save_transaction_group` dalam satu permintaan; mengirim ulang permintaan yang sama
+  tidak menggandakan data (dipakai juga oleh antrean offline).
+- **Cicilan**: `save_loan` menyimpan cicilan beserta satu tagihan rutin (`recurring_transactions.loan_id`).
+  Pembayaran adalah transaksi pengeluaran dengan `loan_id`; trigger `transactions_sync_loan`
+  menghitung ulang jatuh tempo berikutnya dari jumlah pembayaran setiap kali transaksi ditambah,
+  dihapus, atau dipindah. Tagihan cicilan tidak bisa dilewati.
+- **Kekayaan bersih**: fungsi `net_worth_history` menghitung posisi akhir setiap bulan dari catatan
+  bertanggal sampai hari itu (nilai aset = nilai terakhir sampai tanggal itu; cicilan dihitung sejak
+  satu bulan sebelum cicilan ke-1).
+- **Proyeksi arus kas** dihitung di perangkat (`src/lib/projection.ts`). Transaksi yang dicatat dari
+  tagihan menyimpan `recurring_id`, sehingga tidak ikut dihitung dua kali di rata-rata belanja harian.
+  Transfer antar dompet tidak dihitung karena total saldo tetap.
 - **Laporan & ekspor** mengambil transaksi per 1.000 baris sampai habis (`fetchAllPages`), karena
   Supabase membatasi 1.000 baris per permintaan.
 - **Validasi ganda:** di form (pesan berbahasa Indonesia) dan di database (check constraint +
@@ -304,18 +341,23 @@ src/
                         ConfirmDelete, ResponsiveSheet, Field,
                         status (Loading, EmptyState, ErrorMessage)
     transactions/       TransactionForm, TransactionCard, TransactionList, TransactionFilters,
-                        CategoryPicker, WalletPicker, MemberPicker, TransactionAmount
+                        CategoryPicker, WalletPicker, MemberPicker, TransactionAmount, SplitEditor
     reports/            grafik, ringkasan, dan dialog ekspor laporan
     pin/                layar kunci, input PIN, kartu pengaturan PIN
     settings/           kartu login keluarga, pengingat tagihan, cadangan data
+    loans/              form dan detail cicilan
+    assets/             form, detail, dan pembaruan nilai aset
+    planning/           grafik kekayaan bersih dan proyeksi arus kas
     pwa/                kartu pasang aplikasi, banner offline & antrean, prompt pembaruan
     budgets/ savings/ recurring/ debts/
     wallets/ categories/ members/ home/ period/ layout/
   hooks/                akses data per entitas (TanStack Query + Supabase)
   lib/                  supabase client, format Rupiah & tanggal, periode, ikon, pesan error,
                         kunci localStorage, laporan, ekspor (CSV/Excel/PDF), cadangan, PIN,
-                        foto struk, teks log aktivitas, antrean offline, push, undangan
-  pages/                landing, home, transactions, budgets, savings, recurring, debts, reports, activity,
+                        foto struk, teks log aktivitas, antrean offline, push, undangan,
+                        proyeksi arus kas
+  pages/                landing, home, transactions, budgets, savings, recurring, loans, debts,
+                        projection, reports, net-worth, activity,
                         more, wallets, settings, categories, join, auth/*
   providers/            auth, tema, form transaksi global
   types/                tipe entitas

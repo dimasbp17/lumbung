@@ -21,9 +21,8 @@ export function NotFoundPage() {
   return (
     <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden px-4 py-10 text-center">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-primary/20 blur-3xl animate-drift" />
-        <div className="absolute -right-40 -bottom-48 size-[30rem] rounded-full bg-lime/30 blur-3xl animate-drift anim-delay-3000 dark:bg-lime/10" />
-        <div className="absolute top-1/3 right-1/4 size-64 rounded-full bg-lime/25 blur-3xl animate-drift anim-delay-6000 dark:bg-lime/10" />
+        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-primary/15 blur-3xl" />
+        <div className="absolute -right-40 -bottom-48 size-[30rem] rounded-full bg-lime/25 blur-3xl dark:bg-lime/10" />
       </div>
 
       <AnimatedLogo variant="intro" swayCount={2} className="size-20" />

@@ -18,6 +18,7 @@ interface AmountInputProps {
   calculator?: boolean
   className?: string
   "aria-describedby"?: string
+  "aria-label"?: string
 }
 
 /**

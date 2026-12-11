@@ -30,7 +30,7 @@ export function MorePage() {
     <div className="space-y-6">
       <section className="space-y-2">
         <h2 className="px-1 text-sm font-semibold text-muted-foreground">Perencanaan</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {planningNav.map((item) => (
             <MenuTile key={item.to} item={item} />
           ))}
@@ -38,7 +38,7 @@ export function MorePage() {
       </section>
       <section className="space-y-2">
         <h2 className="px-1 text-sm font-semibold text-muted-foreground">Laporan</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {reportNav.map((item) => (
             <MenuTile key={item.to} item={item} />
           ))}
@@ -46,7 +46,7 @@ export function MorePage() {
       </section>
       <section className="space-y-2">
         <h2 className="px-1 text-sm font-semibold text-muted-foreground">Pengaturan</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {settingsNav.map((item) => (
             <MenuTile key={item.to} item={item} />
           ))}

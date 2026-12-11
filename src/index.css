@@ -6,6 +6,24 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Emerald scale re-tuned. Income amounts and badges use emerald-* classes across
+ * the app; it is re-tuned here in one place to match the theme's forest green.
+ * Text pairs: 600 on the page background 5.1:1, 300/400 on the dark card above 9:1.
+ */
+@theme {
+    --color-emerald-50: oklch(0.97 0.025 140);
+    --color-emerald-100: oklch(0.94 0.05 140);
+    --color-emerald-200: oklch(0.9 0.08 142);
+    --color-emerald-300: oklch(0.85 0.1 145);
+    --color-emerald-400: oklch(0.78 0.13 145);
+    --color-emerald-500: oklch(0.64 0.13 145);
+    --color-emerald-600: oklch(0.51 0.12 145);
+    --color-emerald-700: oklch(0.45 0.11 145);
+    --color-emerald-800: oklch(0.38 0.09 146);
+    --color-emerald-900: oklch(0.32 0.07 146);
+    --color-emerald-950: oklch(0.24 0.05 146);
+}
 @theme inline {
     --font-heading: 'Plus Jakarta Sans Variable', var(--font-sans);
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -54,94 +72,91 @@
 }
 
 /*
- * Lumbung theme: crisp emerald on a soft mint-paper background, a deep forest
- * "ink" for hero surfaces and a lime accent for highlights and the main action.
+ * Lumbung theme, after the green reference the owner picked: a deep, true
+ * forest green ("ink") for the sidebar and hero surfaces, a bright soft lime
+ * for the main action and highlights, a vivid mid green for buttons and links,
+ * and a neutral light-grey page with white cards and near-black text.
+ * Every text pair is checked for WCAG AA.
  */
 :root {
-    --background: oklch(0.982 0.007 155);
-    --foreground: oklch(0.2 0.03 165);
+    --background: oklch(0.975 0.003 140);
+    --foreground: oklch(0.2 0.012 145);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.2 0.03 165);
+    --card-foreground: oklch(0.2 0.012 145);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.2 0.03 165);
-    --primary: oklch(0.52 0.14 158);
-    --primary-foreground: oklch(0.99 0.01 150);
-    --secondary: oklch(0.955 0.014 155);
-    --secondary-foreground: oklch(0.27 0.04 165);
-    --muted: oklch(0.96 0.009 155);
-    --muted-foreground: oklch(0.5 0.022 165);
-    --accent: oklch(0.95 0.04 150);
-    --accent-foreground: oklch(0.35 0.09 158);
+    --popover-foreground: oklch(0.2 0.012 145);
+    --primary: oklch(0.5 0.13 145);
+    --primary-foreground: oklch(0.99 0.005 140);
+    --secondary: oklch(0.958 0.005 140);
+    --secondary-foreground: oklch(0.26 0.02 145);
+    --muted: oklch(0.958 0.005 140);
+    --muted-foreground: oklch(0.52 0.012 145);
+    --accent: oklch(0.96 0.04 125);
+    --accent-foreground: oklch(0.38 0.09 145);
     --destructive: oklch(0.577 0.215 27);
-    --border: oklch(0.92 0.011 155);
-    --input: oklch(0.89 0.013 155);
-    --ring: oklch(0.62 0.14 155);
-    --chart-1: oklch(0.6 0.15 158);
+    --border: oklch(0.922 0.004 140);
+    --input: oklch(0.885 0.006 140);
+    --ring: oklch(0.6 0.13 145);
+    --chart-1: oklch(0.56 0.13 145);
     --chart-2: oklch(0.6 0.1 200);
     --chart-3: oklch(0.72 0.15 75);
     --chart-4: oklch(0.6 0.15 300);
     --chart-5: oklch(0.65 0.18 25);
     /* Income vs expense in report charts; pair checked for color-vision deficiency */
-    --chart-income: #059669;
+    --chart-income: #387d3d;
     --chart-expense: #dc2626;
-    --radius: 0.875rem;
-
+    --radius: 0.75rem;
     /* Deep forest surfaces (hero cards, sidebar) and the lime accent */
-    --ink: oklch(0.245 0.048 164);
-    --ink-foreground: oklch(0.97 0.012 150);
-    --lime: oklch(0.9 0.185 127);
-    --lime-foreground: oklch(0.24 0.05 164);
-
+    --ink: oklch(0.37 0.1 145);
+    --ink-foreground: oklch(0.985 0.005 140);
+    --lime: oklch(0.915 0.14 125);
+    --lime-foreground: oklch(0.27 0.07 145);
     /* The sidebar is an ink panel in both themes */
     --sidebar: var(--ink);
-    --sidebar-foreground: oklch(0.97 0.012 150);
+    --sidebar-foreground: oklch(0.985 0.005 140);
     --sidebar-primary: var(--lime);
     --sidebar-primary-foreground: var(--lime-foreground);
-    --sidebar-accent: oklch(1 0 0 / 9%);
+    --sidebar-accent: oklch(1 0 0 / 10%);
     --sidebar-accent-foreground: var(--lime);
-    --sidebar-border: oklch(1 0 0 / 8%);
+    --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: var(--lime);
-
     /* Card shadow: two very subtle layers */
-    --elevation: 0 1px 2px oklch(0.25 0.04 165 / 4%), 0 8px 24px -10px oklch(0.25 0.04 165 / 12%);
-    --elevation-high: 0 2px 6px oklch(0.25 0.04 165 / 7%), 0 24px 48px -16px oklch(0.25 0.04 165 / 26%);
+    --elevation: 0 1px 2px oklch(0.2 0.02 145 / 4%), 0 8px 24px -10px oklch(0.2 0.02 145 / 10%);
+    --elevation-high: 0 2px 6px oklch(0.2 0.02 145 / 7%), 0 24px 48px -16px oklch(0.2 0.02 145 / 24%);
 }
 
 .dark {
-    --background: oklch(0.148 0.016 165);
-    --foreground: oklch(0.96 0.01 150);
-    --card: oklch(0.195 0.02 165);
-    --card-foreground: oklch(0.96 0.01 150);
-    --popover: oklch(0.215 0.022 165);
-    --popover-foreground: oklch(0.96 0.01 150);
-    --primary: oklch(0.8 0.16 150);
-    --primary-foreground: oklch(0.2 0.04 164);
-    --secondary: oklch(0.255 0.02 165);
-    --secondary-foreground: oklch(0.96 0.01 150);
-    --muted: oklch(0.24 0.018 165);
-    --muted-foreground: oklch(0.72 0.02 160);
-    --accent: oklch(0.29 0.05 155);
-    --accent-foreground: oklch(0.9 0.1 140);
+    --background: oklch(0.16 0.02 145);
+    --foreground: oklch(0.96 0.005 140);
+    --card: oklch(0.2 0.025 145);
+    --card-foreground: oklch(0.96 0.005 140);
+    --popover: oklch(0.22 0.028 145);
+    --popover-foreground: oklch(0.96 0.005 140);
+    --primary: oklch(0.82 0.14 135);
+    --primary-foreground: oklch(0.2 0.05 145);
+    --secondary: oklch(0.25 0.025 145);
+    --secondary-foreground: oklch(0.96 0.005 140);
+    --muted: oklch(0.24 0.022 145);
+    --muted-foreground: oklch(0.72 0.015 140);
+    --accent: oklch(0.29 0.05 140);
+    --accent-foreground: oklch(0.89 0.1 130);
     --destructive: oklch(0.7 0.18 22);
     --border: oklch(1 0 0 / 8%);
     --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.7 0.14 150);
-    --chart-1: oklch(0.78 0.16 150);
+    --ring: oklch(0.72 0.13 140);
+    --chart-1: oklch(0.78 0.13 145);
     --chart-2: oklch(0.72 0.1 200);
     --chart-3: oklch(0.8 0.14 75);
     --chart-4: oklch(0.72 0.14 300);
     --chart-5: oklch(0.72 0.17 25);
-    --chart-income: #10b981;
+    --chart-income: #79c77c;
     --chart-expense: #ef4444;
-
-    --ink: oklch(0.205 0.035 164);
-    --ink-foreground: oklch(0.97 0.012 150);
-    --lime: oklch(0.88 0.18 127);
-    --lime-foreground: oklch(0.2 0.04 164);
-
-    --sidebar: oklch(0.17 0.022 165);
+    --ink: oklch(0.27 0.07 145);
+    --ink-foreground: oklch(0.985 0.005 140);
+    --lime: oklch(0.89 0.14 125);
+    --lime-foreground: oklch(0.2 0.05 145);
+    --sidebar: oklch(0.19 0.03 145);
     --sidebar-border: oklch(1 0 0 / 7%);
-
     --elevation: 0 1px 2px oklch(0 0 0 / 30%);
     --elevation-high: 0 2px 6px oklch(0 0 0 / 35%), 0 24px 48px -16px oklch(0 0 0 / 60%);
 }
@@ -158,7 +173,7 @@
 @utility surface {
     background-color: var(--card);
     color: var(--card-foreground);
-    border-radius: calc(var(--radius) * 1.6);
+    border-radius: calc(var(--radius) * 1.5);
     box-shadow: var(--elevation);
     outline: 1px solid color-mix(in oklch, var(--foreground) 5%, transparent);
     outline-offset: -1px;
@@ -174,10 +189,8 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* A faint green glow at the top of every page */
-    background-image:
-      radial-gradient(60rem 28rem at 85% -10%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 70%),
-      radial-gradient(40rem 22rem at -10% 0%, color-mix(in oklch, var(--lime) 12%, transparent), transparent 70%);
+    /* A barely visible green tint at the top, so pages are not flat paper */
+    background-image: radial-gradient(60rem 24rem at 85% -10%, color-mix(in oklch, var(--primary) 5%, transparent), transparent 70%);
     background-repeat: no-repeat;
   }
   h1, h2, h3 {
@@ -223,31 +236,14 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Hero surfaces: deep forest with a lime and emerald glow
+ * Hero surface (home balance card): deep forest with one soft green glow
  * ------------------------------------------------------------------------- */
 @utility bg-hero {
     background-color: var(--ink);
     color: var(--ink-foreground);
     background-image:
-        radial-gradient(22rem 16rem at 100% 0%, color-mix(in oklch, var(--lime) 28%, transparent), transparent 70%),
-        radial-gradient(26rem 20rem at 0% 100%, oklch(0.55 0.15 158 / 45%), transparent 70%),
-        linear-gradient(160deg, oklch(0.3 0.06 162), var(--ink) 60%);
-}
-
-/* Faint square grid that fades out from the top right (on hero surfaces) */
-@utility bg-grid {
-    background-image:
-        linear-gradient(to right, oklch(1 0 0 / 6%) 1px, transparent 1px),
-        linear-gradient(to bottom, oklch(1 0 0 / 6%) 1px, transparent 1px);
-    background-size: 2.5rem 2.5rem;
-    mask-image: radial-gradient(ellipse at 75% 0%, black 15%, transparent 70%);
-}
-
-/* Glassy panel on top of a hero surface */
-@utility glass {
-    background-color: oklch(1 0 0 / 8%);
-    border: 1px solid oklch(1 0 0 / 12%);
-    backdrop-filter: blur(12px);
+        radial-gradient(26rem 18rem at 100% 0%, oklch(0.55 0.14 142 / 55%), transparent 70%),
+        linear-gradient(160deg, oklch(0.4 0.11 145), var(--ink) 60%);
 }
 
 /* Lime marker stroke behind a word */
@@ -263,89 +259,9 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Motion (CSS only). Everything is switched off for reduced motion.
+ * Motion: the app keeps only short hover/press transitions and the sheet and
+ * dialog open/close animations. All of it is switched off for reduced motion.
  * ------------------------------------------------------------------------- */
-@theme {
-    --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-float-slow: float 9s ease-in-out infinite;
-    --animate-drift: drift 16s ease-in-out infinite alternate;
-    --animate-marquee: marquee 45s linear infinite;
-    --animate-ping-soft: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-    --animate-shine: shine 4s ease-in-out infinite;
-
-    @keyframes rise {
-        from {
-            opacity: 0;
-            transform: translateY(16px);
-        }
-        to {
-            opacity: 1;
-            transform: none;
-        }
-    }
-    @keyframes float {
-        0%,
-        100% {
-            transform: translateY(0);
-        }
-        50% {
-            transform: translateY(-10px);
-        }
-    }
-    @keyframes drift {
-        from {
-            transform: translate(0, 0) scale(1);
-        }
-        to {
-            transform: translate(2rem, 1.5rem) scale(1.15);
-        }
-    }
-    @keyframes marquee {
-        from {
-            transform: translateX(0);
-        }
-        to {
-            transform: translateX(-50%);
-        }
-    }
-    @keyframes ping-soft {
-        75%,
-        100% {
-            transform: scale(2.2);
-            opacity: 0;
-        }
-    }
-    @keyframes shine {
-        0%,
-        65% {
-            transform: translateX(-150%) skewX(-20deg);
-        }
-        100% {
-            transform: translateX(350%) skewX(-20deg);
-        }
-    }
-}
-
-/* Stagger: anim-delay-150 = start 150ms later */
-@utility anim-delay-* {
-    animation-delay: calc(--value(integer) * 1ms);
-}
-
-/* Each page fades up gently when opened */
-@utility page-enter {
-    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-
-/* Rises into view while scrolling; browsers without scroll timelines simply show it */
-@supports (animation-timeline: view()) {
-    .reveal {
-        animation: rise linear backwards;
-        animation-timeline: view();
-        animation-range: entry 0% entry 40%;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -354,8 +270,5 @@
         animation-iteration-count: 1 !important;
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
-    }
-    .reveal {
-        animation: none !important;
     }
 }

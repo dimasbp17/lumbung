@@ -28,7 +28,9 @@ function PendingList({ items, onSend, online }: { items: OutboxItem[]; onSend: (
       const to = wallets.find((w) => w.id === v.to_wallet_id)?.name ?? "dompet"
       return `${from} ke ${to}`
     }
-    return categories.find((c) => c.id === v.category_id)?.name ?? typeLabel[v.type]
+    const name = (id: string | null) => categories.find((c) => c.id === id)?.name
+    if (item.split) return item.split.parts.map((p) => name(p.category_id) ?? "Tanpa kategori").join(", ")
+    return name(v.category_id) ?? typeLabel[v.type]
   }
 
   const remove = async () => {

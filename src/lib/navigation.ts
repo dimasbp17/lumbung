@@ -1,6 +1,8 @@
 import {
   ArrowLeftRight,
   ChartColumn,
+  CreditCard,
+  Gem,
   History,
   HandCoins,
   House,
@@ -10,6 +12,7 @@ import {
   Settings,
   Tags,
   Target,
+  TrendingUp,
   Wallet,
   type LucideIcon,
 } from "lucide-react"
@@ -33,13 +36,16 @@ export const mainNav: NavItem[] = [
 export const planningNav: NavItem[] = [
   { to: "/anggaran", label: "Anggaran", icon: Target, description: "Batas belanja per kategori" },
   { to: "/tabungan", label: "Tabungan", icon: PiggyBank, description: "Tujuan dan setoran tabungan" },
-  { to: "/tagihan", label: "Tagihan rutin", icon: Repeat, description: "Listrik, SPP, cicilan, gaji" },
-  { to: "/utang", label: "Utang-piutang", icon: HandCoins, description: "Pinjaman dan cicilannya" },
+  { to: "/tagihan", label: "Tagihan rutin", icon: Repeat, description: "Listrik, SPP, langganan, gaji" },
+  { to: "/cicilan", label: "Cicilan", icon: CreditCard, description: "KPR, kendaraan, kartu kredit, paylater" },
+  { to: "/utang", label: "Utang-piutang", icon: HandCoins, description: "Pinjam-meminjam dengan kerabat" },
+  { to: "/proyeksi", label: "Proyeksi", icon: TrendingUp, description: "Perkiraan saldo sampai gajian" },
 ]
 
-/** Looking back: reports and the change history (phase 3). */
+/** Looking back: reports, net worth and the change history. */
 export const reportNav: NavItem[] = [
   { to: "/laporan", label: "Laporan", icon: ChartColumn, description: "Bulanan, tahunan, dan ekspor" },
+  { to: "/kekayaan", label: "Kekayaan bersih", icon: Gem, description: "Aset dikurangi utang, dari bulan ke bulan" },
   { to: "/aktivitas", label: "Log aktivitas", icon: History, description: "Siapa mengubah apa, dan kapan" },
 ]
 

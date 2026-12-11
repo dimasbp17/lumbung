@@ -39,8 +39,8 @@ export function LogoAnimationPage() {
   return (
     <div className="relative min-h-svh overflow-x-clip px-4 py-8 md:px-6 md:py-12">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-primary/20 blur-3xl animate-drift" />
-        <div className="absolute -right-40 bottom-0 size-[26rem] rounded-full bg-lime/25 blur-3xl animate-drift anim-delay-6000 dark:bg-lime/10" />
+        <div className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-primary/20 blur-3xl" />
+        <div className="absolute -right-40 bottom-0 size-[26rem] rounded-full bg-lime/25 blur-3xl dark:bg-lime/10" />
       </div>
 
       <div className="mx-auto max-w-5xl space-y-8">

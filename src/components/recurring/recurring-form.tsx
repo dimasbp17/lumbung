@@ -140,7 +140,7 @@ export function RecurringForm({ recurring, onDone }: RecurringFormProps) {
             data-active={type === o.value}
             onClick={() => changeType(o.value)}
             className={cn(
-              "h-11 rounded-xl text-sm font-semibold text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:shadow-soft",
+              "h-11 rounded-xl text-sm font-semibold text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               o.className
             )}
           >

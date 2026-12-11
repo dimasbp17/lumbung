@@ -17,15 +17,19 @@ const TABLES = {
   wallets: "id, name, type, icon, color, initial_balance, created_at",
   categories: "id, name, type, icon, color, is_active, sort_order, created_at",
   transactions:
-    "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, created_at",
+    "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, split_id, loan_id, recurring_id, created_at",
   budgets: "id, category_id, amount, created_at",
   savings_goals: "id, name, target_amount, target_date, icon, color, note, created_at",
   savings_entries: "id, goal_id, amount, date, wallet_id, note, recorded_by, created_at",
   recurring_transactions:
-    "id, name, type, amount, category_id, wallet_id, to_wallet_id, note, frequency, interval_count, start_date, next_date, end_date, is_active, created_at",
+    "id, name, type, amount, category_id, wallet_id, to_wallet_id, note, frequency, interval_count, start_date, next_date, end_date, is_active, loan_id, created_at",
   debts: "id, direction, person_name, amount, date, due_date, wallet_id, note, created_at",
   debt_payments: "id, debt_id, amount, date, wallet_id, note, created_at",
   balance_adjustments: "id, wallet_id, amount, date, note, recorded_by, created_at",
+  loans:
+    "id, name, kind, lender, installment_amount, term_months, first_due_date, paid_before, wallet_id, category_id, note, created_at",
+  assets: "id, name, kind, note, created_at",
+  asset_values: "id, asset_id, value, date, created_at",
 } as const
 
 type TableName = keyof typeof TABLES

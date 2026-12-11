@@ -24,11 +24,11 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
       <header className="hidden flex-col justify-between gap-10 rounded-[2rem] bg-ink p-10 text-ink-foreground lg:flex xl:p-12">
         <a href="/" className="flex w-fit items-center gap-3">
           <AnimatedLogo variant="intro" swayCount={0} className="size-11" />
-          <span className="font-heading text-2xl font-extrabold tracking-tight">Lumbung</span>
+          <span className="font-heading text-2xl font-bold tracking-tight">Lumbung</span>
         </a>
 
         <div className="space-y-6">
-          <p className="max-w-md font-heading text-4xl leading-[1.1] font-extrabold tracking-tight xl:text-5xl">
+          <p className="max-w-md font-heading text-4xl leading-[1.1] font-bold tracking-tight xl:text-5xl">
             Catat keuangan keluarga, <span className="text-lime">bersama-sama.</span>
           </p>
           <a
@@ -45,9 +45,9 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
       <header className="rounded-b-[2rem] bg-ink px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-14 text-ink-foreground lg:hidden">
         <a href="/" className="flex w-fit items-center gap-2.5">
           <AnimatedLogo variant="intro" swayCount={0} className="size-10" />
-          <span className="font-heading text-xl font-extrabold tracking-tight">Lumbung</span>
+          <span className="font-heading text-xl font-bold tracking-tight">Lumbung</span>
         </a>
-        <p className="mt-5 max-w-xs font-heading text-2xl leading-tight font-extrabold tracking-tight">
+        <p className="mt-5 max-w-xs font-heading text-2xl leading-tight font-bold tracking-tight">
           Catat keuangan keluarga, <span className="text-lime">bersama-sama.</span>
         </p>
       </header>
@@ -64,7 +64,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
         <div className="flex flex-1 flex-col items-center px-4 pb-10 lg:justify-center lg:px-10 lg:pb-0">
           <div className="relative -mt-8 w-full max-w-sm rounded-[1.75rem] bg-card p-6 shadow-elevated ring-1 ring-foreground/5 sm:p-7 lg:mt-0 lg:max-w-md lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
             <div className="mb-6 space-y-2">
-              <h1 className="text-[1.75rem] leading-tight font-extrabold lg:text-4xl">{title}</h1>
+              <h1 className="text-[1.75rem] leading-tight font-bold lg:text-4xl">{title}</h1>
               {description && <p className="text-sm text-muted-foreground lg:text-base">{description}</p>}
             </div>
             {children}

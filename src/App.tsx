@@ -13,9 +13,12 @@ import { DebtsPage } from "@/pages/debts"
 import { HomePage } from "@/pages/home"
 import { JoinPage } from "@/pages/join"
 import { LandingPage } from "@/pages/landing"
+import { LoansPage } from "@/pages/loans"
 import { LogoAnimationPage } from "@/pages/logo-animation"
 import { MorePage } from "@/pages/more"
+import { NetWorthPage } from "@/pages/net-worth"
 import { NotFoundPage } from "@/pages/not-found"
+import { ProjectionPage } from "@/pages/projection"
 import { RecurringPage } from "@/pages/recurring"
 import { ReportsPage } from "@/pages/reports"
 import { SavingsPage } from "@/pages/savings"
@@ -52,7 +55,10 @@ export default function App() {
           <Route path="anggaran" element={<BudgetsPage />} />
           <Route path="tabungan" element={<SavingsPage />} />
           <Route path="tagihan" element={<RecurringPage />} />
+          <Route path="cicilan" element={<LoansPage />} />
           <Route path="utang" element={<DebtsPage />} />
+          <Route path="proyeksi" element={<ProjectionPage />} />
+          <Route path="kekayaan" element={<NetWorthPage />} />
           <Route path="laporan" element={<ReportsPage />} />
           <Route path="aktivitas" element={<ActivityPage />} />
           <Route path="gabung" element={<JoinPage />} />

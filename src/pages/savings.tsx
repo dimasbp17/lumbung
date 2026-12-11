@@ -77,7 +77,7 @@ export function SavingsPage() {
             <span className="text-sm text-muted-foreground">{goals.length} tujuan</span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {goals.map((g) => {
               const ratio = g.saved / g.target_amount
               const reached = g.saved >= g.target_amount

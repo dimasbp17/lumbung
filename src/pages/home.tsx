@@ -11,6 +11,7 @@ import {
 
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { BudgetSummary } from "@/components/home/budget-summary"
+import { ProjectionSummary } from "@/components/home/projection-summary"
 import { UpcomingBills } from "@/components/home/upcoming-bills"
 import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
 import { TransactionCard } from "@/components/transactions/transaction-card"
@@ -76,11 +77,11 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       {/* Greeting */}
-      <header className="flex animate-rise items-center gap-3">
+      <header className="flex items-center gap-3">
         {member && <MemberAvatar name={member.name} color={member.color} size="lg" />}
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{formatLongDate(todayWib())}</p>
-          <h2 className="truncate text-2xl font-extrabold">
+          <h2 className="truncate text-2xl font-bold">
             {timeGreeting()}
             {member ? `, ${member.name}` : ""}
           </h2>
@@ -92,23 +93,15 @@ export function HomePage() {
       {/* Balance card */}
       <section
         aria-label="Ringkasan saldo"
-        className="relative isolate animate-rise overflow-hidden rounded-[1.75rem] bg-hero p-5 shadow-elevated sm:p-7"
+        className="relative isolate overflow-hidden rounded-3xl bg-hero p-5 shadow-elevated sm:p-7"
       >
-        {/* Decoration */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid" />
-        <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 -z-10 size-56 animate-drift rounded-full bg-lime/25 blur-3xl" />
-
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-white/70">Total saldo semua dompet</p>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-xs font-semibold text-lime-foreground">
-            <span className="relative flex size-1.5">
-              <span className="absolute inset-0 animate-ping-soft rounded-full bg-lime-foreground/60" />
-              <span className="relative size-1.5 rounded-full bg-lime-foreground" />
-            </span>
+          <span className="inline-flex shrink-0 items-center rounded-full bg-lime px-2.5 py-1 text-xs font-semibold text-lime-foreground">
             {period.label}
           </span>
         </div>
-        <p className="mt-2 font-heading text-[2.25rem] leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl">
+        <p className="mt-2 font-heading text-[2.25rem] leading-tight font-bold tracking-tight tabular-nums sm:text-5xl">
           {wallets.isPending ? "…" : formatRupiah(totalBalance)}
         </p>
         <Link
@@ -119,23 +112,23 @@ export function HomePage() {
         </Link>
 
         <div className="mt-6 grid grid-cols-2 gap-2.5">
-          <div className="glass rounded-2xl p-3.5">
+          <div className="rounded-2xl bg-white/8 p-3.5">
             <p className="flex items-center gap-1.5 text-xs text-white/70">
               <span className="flex size-6 items-center justify-center rounded-full bg-lime text-lime-foreground">
                 <ArrowDownLeft className="size-3.5" strokeWidth={2.5} />
               </span>
               Pemasukan
             </p>
-            <p className="mt-1.5 font-heading font-bold tabular-nums">{formatRupiah(summary.income)}</p>
+            <p className="mt-1.5 font-heading font-semibold tabular-nums">{formatRupiah(summary.income)}</p>
           </div>
-          <div className="glass rounded-2xl p-3.5">
+          <div className="rounded-2xl bg-white/8 p-3.5">
             <p className="flex items-center gap-1.5 text-xs text-white/70">
               <span className="flex size-6 items-center justify-center rounded-full bg-white/15">
                 <ArrowUpRight className="size-3.5" strokeWidth={2.5} />
               </span>
               Pengeluaran
             </p>
-            <p className="mt-1.5 font-heading font-bold tabular-nums">{formatRupiah(summary.expense)}</p>
+            <p className="mt-1.5 font-heading font-semibold tabular-nums">{formatRupiah(summary.expense)}</p>
           </div>
         </div>
         <p className="mt-3 flex flex-wrap justify-end gap-x-3 text-sm text-white/70">
@@ -151,15 +144,14 @@ export function HomePage() {
 
       {/* Quick actions */}
       <section aria-label="Catat cepat" className="grid grid-cols-3 gap-3">
-        {quickActions.map(({ type, label, icon: Icon, className }, i) => (
+        {quickActions.map(({ type, label, icon: Icon, className }) => (
           <button
             key={type}
             type="button"
             onClick={() => openFormWithType(type)}
-            style={{ animationDelay: `${120 + i * 70}ms` }}
-            className="surface group flex animate-rise flex-col items-center gap-2 px-2 py-4 text-sm font-medium transition-transform duration-300 outline-none hover:-translate-y-0.5 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring"
+            className="surface group flex flex-col items-center gap-2 px-2 py-4 text-sm font-medium transition-[background-color,transform] duration-150 outline-none hover:bg-muted/60 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className={cn("flex size-11 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110", className)}>
+            <span className={cn("flex size-11 items-center justify-center rounded-full", className)}>
               <Icon className="size-5.5" />
             </span>
             {label}
@@ -168,6 +160,8 @@ export function HomePage() {
       </section>
 
       <UpcomingBills lookups={lookups} />
+
+      <ProjectionSummary />
 
       <BudgetSummary transactions={periodTransactions.data ?? []} lookups={lookups} />
 
@@ -202,10 +196,10 @@ export function HomePage() {
             <Loading />
           ) : recent.data?.length ? (
             <div className="space-y-0.5">
-              {recent.data.map((t) => (
+              {recent.data.map((entry) => (
                 <TransactionCard
-                  key={t.id}
-                  transaction={t}
+                  key={entry.transaction.id}
+                  entry={entry}
                   lookups={lookups}
                   onClick={openForm}
                   showDate

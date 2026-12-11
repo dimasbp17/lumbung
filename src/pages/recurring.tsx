@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react"
+import { useNavigate } from "react-router"
 import { Plus, Repeat } from "lucide-react"
 import { toast } from "sonner"
 
@@ -38,6 +39,7 @@ function Group({ title, hint, children }: { title: string; hint?: string; childr
 export function RecurringPage() {
   const { data = [], isPending, error } = useRecurringTransactions()
   const { lookups } = useLookups()
+  const navigate = useNavigate()
   const skip = useSkipRecurring()
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<SheetView>({ mode: "form", recurring: null })
@@ -80,15 +82,16 @@ export function RecurringPage() {
       recurring={r}
       lookups={lookups}
       onRecord={(x) => show({ mode: "record", recurring: x })}
-      onSkip={handleSkip}
-      onEdit={(x) => show({ mode: "form", recurring: x })}
+      // An installment can't be skipped, and is edited on the Cicilan page.
+      onSkip={r.loan_id ? undefined : handleSkip}
+      onEdit={(x) => (x.loan_id ? navigate("/cicilan") : show({ mode: "form", recurring: x }))}
     />
   )
 
   return (
     <>
       <PageHeader
-        description="Tagihan dan transaksi yang berulang: listrik, SPP, cicilan, gaji."
+        description="Tagihan dan transaksi yang berulang: listrik, SPP, langganan, gaji. Cicilan diatur di halaman Cicilan."
         action={
           <Button onClick={() => show({ mode: "form", recurring: null })}>
             <Plus /> Tambah tagihan

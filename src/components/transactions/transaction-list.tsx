@@ -3,7 +3,7 @@ import { useMemo } from "react"
 import { DayTotal } from "@/components/transactions/transaction-amount"
 import { TransactionCard } from "@/components/transactions/transaction-card"
 import type { Lookups } from "@/hooks/use-lookups"
-import { summarizeTransactions } from "@/hooks/use-transactions"
+import { groupSplits, summarizeTransactions } from "@/hooks/use-transactions"
 import { relativeDateLabel } from "@/lib/format"
 import type { Transaction } from "@/types"
 
@@ -13,7 +13,7 @@ interface TransactionListProps {
   onSelect: (t: Transaction) => void
 }
 
-/** Transactions grouped by date, with a daily total. */
+/** Transactions grouped by date, with a daily total. Split purchases show as one row. */
 export function TransactionList({ transactions, lookups, onSelect }: TransactionListProps) {
   const groups = useMemo(() => {
     const byDate = new Map<string, Transaction[]>()
@@ -36,10 +36,10 @@ export function TransactionList({ transactions, lookups, onSelect }: Transaction
               <DayTotal income={income} expense={expense} className="shrink-0 text-sm" />
             </header>
             <div className="surface space-y-0.5 p-2">
-              {items.map((t) => (
+              {groupSplits(items).map((entry) => (
                 <TransactionCard
-                  key={t.id}
-                  transaction={t}
+                  key={entry.transaction.id}
+                  entry={entry}
                   lookups={lookups}
                   onClick={onSelect}
                 />

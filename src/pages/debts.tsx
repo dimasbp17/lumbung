@@ -38,7 +38,7 @@ function DebtRow({ debt, onOpen }: { debt: DebtWithProgress; onOpen: () => void 
     >
       <MemberAvatar
         name={debt.person_name}
-        color={debt.direction === "payable" ? "#dc2626" : "#059669"}
+        color={debt.direction === "payable" ? "#dc2626" : "#387d3d"}
         className="size-11 text-base"
       />
       <span className="min-w-0 flex-1 space-y-1.5">

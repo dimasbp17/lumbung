@@ -268,12 +268,15 @@
     <li><span class="n">7</span><a href="#kategori">Kategori</a><span class="d">mengelompokkan transaksi</span></li>
     <li><span class="n">8</span><a href="#anggaran">Anggaran</a><span class="d">batas belanja</span></li>
     <li><span class="n">9</span><a href="#tabungan">Tujuan tabungan</a><span class="d">menabung untuk rencana</span></li>
-    <li><span class="n">10</span><a href="#tagihan">Tagihan rutin</a><span class="d">listrik, SPP, cicilan, notifikasi</span></li>
-    <li><span class="n">11</span><a href="#utang">Utang-piutang</a><span class="d">pinjaman &amp; cicilan</span></li>
-    <li><span class="n">12</span><a href="#laporan">Laporan &amp; ekspor</a><span class="d">bulanan, tahunan, PDF, Excel, CSV</span></li>
-    <li><span class="n">13</span><a href="#aktivitas">Log aktivitas</a><span class="d">siapa mengubah apa</span></li>
-    <li><span class="n">14</span><a href="#pengaturan">Pengaturan</a><span class="d">login keluarga, pengingat, PIN, cadangan data</span></li>
-    <li><span class="n">15</span><a href="#tanya">Tanya jawab</a><span class="d">masalah yang sering ditemui</span></li>
+    <li><span class="n">10</span><a href="#tagihan">Tagihan rutin</a><span class="d">listrik, SPP, langganan, notifikasi</span></li>
+    <li><span class="n">11</span><a href="#cicilan">Cicilan</a><span class="d">KPR, kendaraan, kartu kredit, paylater</span></li>
+    <li><span class="n">12</span><a href="#utang">Utang-piutang</a><span class="d">pinjam-meminjam dengan kerabat</span></li>
+    <li><span class="n">13</span><a href="#proyeksi">Proyeksi arus kas</a><span class="d">cukup sampai gajian?</span></li>
+    <li><span class="n">14</span><a href="#laporan">Laporan &amp; ekspor</a><span class="d">bulanan, tahunan, PDF, Excel, CSV</span></li>
+    <li><span class="n">15</span><a href="#kekayaan">Kekayaan bersih</a><span class="d">aset dikurangi utang</span></li>
+    <li><span class="n">16</span><a href="#aktivitas">Log aktivitas</a><span class="d">siapa mengubah apa</span></li>
+    <li><span class="n">17</span><a href="#pengaturan">Pengaturan</a><span class="d">login keluarga, pengingat, PIN, cadangan data</span></li>
+    <li><span class="n">18</span><a href="#tanya">Tanya jawab</a><span class="d">masalah yang sering ditemui</span></li>
   </ol>
 
   <div class="note" style="margin-top: 10mm">
@@ -364,7 +367,7 @@
   <div class="card">
     <h4>Di HP</h4>
     <p>Menu ada di <strong>bilah bawah</strong>: Beranda, Transaksi, tombol <strong>+</strong> besar di tengah, Dompet, dan Lainnya.
-      Menu <span class="ui">Lainnya</span> berisi Anggaran, Tabungan, Tagihan rutin, Utang-piutang, Laporan, Log aktivitas, Pengaturan, dan Kategori.</p>
+      Menu <span class="ui">Lainnya</span> berisi Anggaran, Tabungan, Tagihan rutin, Cicilan, Utang-piutang, Proyeksi, Laporan, Kekayaan bersih, Log aktivitas, Pengaturan, dan Kategori.</p>
   </div>
   <div class="card">
     <h4>Di komputer</h4>
@@ -385,6 +388,7 @@
   <li><strong>Kartu saldo</strong> — total uang di semua dompet, serta pemasukan, pengeluaran, dan selisih pada periode ini.</li>
   <li><strong>Catat cepat</strong> — tiga tombol untuk langsung mencatat pengeluaran, pemasukan, atau transfer.</li>
   <li><strong>Tagihan terdekat</strong> — tagihan yang terlambat atau jatuh tempo dalam 7 hari (muncul jika ada).</li>
+  <li><strong>Perkiraan akhir periode</strong>: perkiraan saldo semua dompet di hari terakhir periode ini, dengan peringatan bila diperkirakan minus (lihat <a href="#proyeksi">Proyeksi arus kas</a>).</li>
   <li><strong>Anggaran periode ini</strong> — anggaran yang paling mendekati batas (muncul jika sudah membuat anggaran).</li>
   <li><strong>Pengeluaran per kategori</strong> — grafik lingkaran lima kategori terbesar.</li>
   <li><strong>Transaksi terakhir</strong> — lima catatan terbaru.</li>
@@ -421,6 +425,17 @@
   <p>Gaji Rp 3.000.000 masuk ke rekening? Catat <strong>satu</strong> transaksi: jenis <span class="income">Pemasukan</span>, kategori <em>Gaji</em>, dompet <em>Rekening BRI</em>.
     Saldo rekening langsung bertambah — tidak perlu mencatat transfer atau mengubah saldo dompet.</p>
 </div>
+
+<h3>Membagi satu belanja ke beberapa kategori</h3>
+<p>Satu struk sering berisi barang untuk keperluan berbeda. Misalnya belanja di supermarket Rp 500.000: Rp 300.000 untuk dapur dan Rp 200.000 untuk perlengkapan mandi. Supaya anggaran tiap kategori tetap tepat, bagi transaksinya:</p>
+<ol class="steps">
+  <li>Isi <strong>nominal total</strong> struk, misal Rp 500.000.</li>
+  <li>Di bawah pilihan kategori, tekan <span class="ui">Bagi ke beberapa kategori</span>.</li>
+  <li>Setiap baris adalah satu bagian: pilih kategori dan isi nominalnya. Tekan <span class="ui">Tambah bagian</span> untuk baris baru; nominalnya otomatis diisi sisa yang belum dibagi.</li>
+  <li>Di bawah daftar tertulis <em>Belum dibagi: Rp …</em> sampai jumlah semua bagian sama dengan nominal total, lalu berubah menjadi <em>Pas dengan nominal</em>. Tekan <span class="ui">Simpan</span>.</li>
+</ol>
+<p>Di daftar transaksi, belanja yang dibagi tampil sebagai satu baris berisi nama semua kategorinya dan nominal totalnya. Di anggaran, laporan, dan grafik, setiap bagian dihitung di kategorinya masing-masing. Dompet, tanggal, catatan, dan foto struk berlaku untuk semua bagian.</p>
+<p>Untuk mengubah, buka transaksinya lalu ubah bagian mana saja. Tekan <span class="ui">Pakai satu kategori saja</span> untuk menggabungkannya kembali. Menghapus transaksi menghapus semua bagiannya.</p>
 
 <h3>Mencatat tanpa sinyal</h3>
 <p>Transaksi baru tetap bisa dicatat saat sinyal hilang. Tekan <span class="ui">Simpan</span> seperti biasa; muncul pesan <em>Tersimpan di perangkat. Dikirim otomatis saat online.</em> Di bawah judul halaman tampil jumlah transaksi yang menunggu.</p>
@@ -616,7 +631,7 @@
 
 <!-- ====================================================================== -->
 <h2 class="chapter" id="tagihan"><span class="chapter-no">Bab 10</span><br />Tagihan rutin</h2>
-<p class="lead">Catat sekali, Lumbung mengingatkan setiap kali jatuh tempo. Cocok untuk listrik, internet, SPP, cicilan, arisan, bahkan gaji bulanan.</p>
+<p class="lead">Catat sekali, Lumbung mengingatkan setiap kali jatuh tempo. Cocok untuk listrik, internet, SPP, arisan, bahkan gaji bulanan. Untuk KPR, kredit kendaraan, atau paylater, pakai halaman <a href="#cicilan">Cicilan</a>.</p>
 
 <h3>Menambah tagihan rutin</h3>
 <ol class="steps">
@@ -624,7 +639,7 @@
   <li>Pilih jenisnya (biasanya <em>Pengeluaran</em>; gaji memakai <em>Pemasukan</em>), isi nama dan nominal.</li>
   <li>Pilih kategori dan dompet yang biasa dipakai membayar.</li>
   <li>Atur pengulangan: <em>Mingguan</em>, <em>Bulanan</em>, atau <em>Tahunan</em>, dan "setiap berapa" (misal setiap 3 bulan).</li>
-  <li>Periksa <strong>jatuh tempo berikutnya</strong>. Tanggalnya terisi otomatis sesuai pengulangan yang dipilih, dihitung dari hari ini (misal <em>Bulanan</em> → tanggal yang sama bulan depan). Ubah bila jatuh temponya berbeda; setelah diubah, tanggal tidak lagi mengikuti pengulangan. Isi juga tanggal berakhir bila tagihannya punya batas (misal cicilan 12 bulan).</li>
+  <li>Periksa <strong>jatuh tempo berikutnya</strong>. Tanggalnya terisi otomatis sesuai pengulangan yang dipilih, dihitung dari hari ini (misal <em>Bulanan</em> → tanggal yang sama bulan depan). Ubah bila jatuh temponya berbeda; setelah diubah, tanggal tidak lagi mengikuti pengulangan. Isi juga tanggal berakhir bila tagihannya punya batas (misal kontrak internet 12 bulan).</li>
 </ol>
 <div class="note">
   <span class="label">Tagihan yang nominalnya berubah</span>
@@ -646,13 +661,41 @@
 <p>Kalau sudah terlanjur dobel, hapus salah satu transaksinya di halaman Transaksi.</p>
 
 <p>Untuk menghentikan sementara, buka tagihan dan matikan sakelar <span class="ui">Aktif</span>.</p>
+<p>Tagihan bertuliskan <em>Cicilan</em> dibuat otomatis dari halaman Cicilan. Tagihan ini bisa dicatat dari sini, tetapi tidak bisa dilewati. Mengetuknya membuka halaman Cicilan untuk mengubah datanya.</p>
 
 <h3>Notifikasi pengingat</h3>
 <p>Nyalakan <span class="ui">Pengaturan</span> → <span class="ui">Pengingat tagihan</span> agar HP memberi notifikasi setiap pagi sekitar pukul 07.00 WIB bila ada tagihan yang jatuh tempo hari ini, besok, atau sudah terlewat. Contoh: <em>Listrik jatuh tempo besok</em>. Ketuk notifikasinya untuk langsung membuka Tagihan rutin. Tagihan berjenis pemasukan (misal gaji) tidak diingatkan.</p>
 
 <!-- ====================================================================== -->
-<h2 class="chapter" id="utang"><span class="chapter-no">Bab 11</span><br />Utang-piutang</h2>
-<p class="lead">Jangan sampai lupa siapa meminjam berapa, dan berapa yang sudah dibayar.</p>
+<h2 class="chapter" id="cicilan"><span class="chapter-no">Bab 11</span><br />Cicilan</h2>
+<p class="lead">KPR, kredit motor, cicilan kartu kredit, paylater: lihat sisa yang harus dibayar dan kapan lunasnya.</p>
+
+<h3>Menambah cicilan</h3>
+<ol class="steps">
+  <li>Buka <span class="ui">Cicilan</span>, lalu tekan <span class="ui">Tambah cicilan</span>.</li>
+  <li>Pilih jenisnya: <em>KPR</em>, <em>Kendaraan</em>, <em>Kartu kredit</em>, <em>Paylater</em>, <em>Pinjaman</em>, atau <em>Lainnya</em>. Isi nama (misal <em>Motor Vario</em>) dan pemberi pinjaman bila perlu.</li>
+  <li>Isi <strong>cicilan per bulan</strong>, <strong>tenor</strong> dalam bulan, dan tanggal <strong>cicilan ke-1</strong> jatuh tempo.</li>
+  <li>Cicilan yang sudah berjalan sebelum memakai Lumbung? Isi <strong>Sudah dibayar sebelum dicatat</strong>, misal <em>8</em> kali. Pembayaran ini tidak dicatat sebagai transaksi, jadi saldo dompet tidak berubah.</li>
+  <li>Pilih dompet yang biasa dipakai membayar dan kategorinya (misal <em>Cicilan</em>), lalu tekan <span class="ui">Simpan</span>.</li>
+</ol>
+<p>Di bawah isian tampil ringkasan, misal <em>Total Rp 26.400.000 (24 × Rp 1.100.000). Cicilan terakhir Oktober 2028.</em></p>
+
+<h3>Membayar cicilan</h3>
+<p>Setiap cicilan otomatis punya tagihan bulanan, jadi muncul di <span class="ui">Tagihan rutin</span>, di <em>Tagihan terdekat</em> di Beranda, dan di notifikasi pengingat. Untuk membayar:</p>
+<ol class="steps">
+  <li>Ketuk cicilannya, lalu tekan <span class="ui">Bayar cicilan ke-9</span> (nomornya mengikuti cicilan berikutnya). Bisa juga tekan <span class="ui">Catat</span> di tagihannya.</li>
+  <li>Periksa nominal dan tanggal, lalu simpan. Pengeluaran tercatat dari dompet yang dipilih dan jatuh tempo pindah ke bulan berikutnya.</li>
+</ol>
+<p>Halaman detail menampilkan sisa yang harus dibayar, progres (misal <em>9 dari 24 kali dibayar</em>), bulan cicilan terakhir, dan daftar pembayaran yang dicatat. Setelah semua dibayar, cicilan pindah ke bagian <strong>Sudah lunas</strong>.</p>
+<div class="note">
+  <span class="label">Salah catat pembayaran?</span>
+  <p>Hapus pembayarannya di halaman detail cicilan, atau hapus transaksinya di halaman Transaksi. Cicilan itu otomatis kembali belum dibayar dan jatuh temponya mundur.</p>
+</div>
+<p>Menghapus cicilan ikut menghapus tagihan bulanannya. Pembayaran yang sudah dicatat tetap ada sebagai pengeluaran biasa.</p>
+
+<!-- ====================================================================== -->
+<h2 class="chapter" id="utang"><span class="chapter-no">Bab 12</span><br />Utang-piutang</h2>
+<p class="lead">Jangan sampai lupa siapa meminjam berapa, dan berapa yang sudah dibayar. Untuk pinjaman bank atau leasing dengan cicilan tetap, pakai <a href="#cicilan">Cicilan</a>.</p>
 
 <table>
   <tr><th style="width:22%">Jenis</th><th>Artinya</th><th style="width:34%">Contoh</th></tr>
@@ -668,7 +711,7 @@
   <li>Bila uangnya masuk ke atau keluar dari dompet, pilih dompetnya agar saldo menyesuaikan. Tekan <span class="ui">Simpan</span>.</li>
 </ol>
 
-<h3>Mencatat cicilan</h3>
+<h3>Mencatat pembayaran</h3>
 <ol class="steps">
   <li>Ketuk nama orang di daftar.</li>
   <li>Tekan <span class="ui">Catat pembayaran</span> (utang) atau <span class="ui">Catat penerimaan</span> (piutang).</li>
@@ -677,7 +720,30 @@
 <p>Pembayaran tidak bisa melebihi sisa. Setelah lunas, data pindah ke bagian <strong>Sudah lunas</strong>. Ringkasan total utang dan piutang yang belum lunas tampil di bagian atas halaman.</p>
 
 <!-- ====================================================================== -->
-<h2 class="chapter" id="laporan"><span class="chapter-no">Bab 12</span><br />Laporan &amp; ekspor</h2>
+<h2 class="chapter" id="proyeksi"><span class="chapter-no">Bab 13</span><br />Proyeksi arus kas</h2>
+<p class="lead">Apakah uang cukup sampai gajian? Proyeksi menghitung perkiraan saldo semua dompet hari demi hari.</p>
+
+<h3>Cara menghitungnya</h3>
+<p>Buka <span class="ui">Proyeksi</span>. Lumbung mulai dari total saldo semua dompet hari ini, lalu:</p>
+<ul>
+  <li>menambah <strong>pemasukan rutin</strong> (misal gaji yang dicatat sebagai tagihan rutin) pada tanggalnya,</li>
+  <li>mengurangi <strong>tagihan rutin dan cicilan</strong> pada tanggal jatuh temponya; yang sudah terlambat dihitung hari ini,</li>
+  <li>mengurangi <strong>belanja sehari-hari</strong> setiap hari, yaitu rata-rata pengeluaran per hari selama 90 hari terakhir di luar tagihan dan cicilan.</li>
+</ul>
+<p>Pilih jangkanya di bagian atas: <span class="ui">Akhir periode</span> (hari terakhir periode bulanan, biasanya sehari sebelum gajian), <span class="ui">30 hari</span>, atau <span class="ui">90 hari</span>.</p>
+
+<h3>Membaca hasilnya</h3>
+<p>Bagian atas menampilkan perkiraan saldo di akhir jangka, rincian pemasukan, tagihan, dan belanja sehari-hari, serta titik <strong>terendah</strong>. Di bawahnya ada grafik saldo per hari dan daftar <em>Yang terjadwal</em> beserta saldo setelah masing-masing.</p>
+<div class="note warn">
+  <span class="label">Saldo diperkirakan minus</span>
+  <p>Lumbung menyebut tanggal saldo mulai minus dan berapa belanja per hari perlu dikurangi agar tetap cukup, misal <em>Kurangi belanja sekitar Rp 35.000 per hari</em>. Ringkasan yang sama tampil di Beranda.</p>
+</div>
+<h3>Mencoba skenario</h3>
+<p>Di kartu <span class="ui">Belanja sehari-hari</span>, ubah angka per harinya, misal dari Rp 150.000 menjadi Rp 120.000, untuk melihat dampaknya pada saldo. Tekan <span class="ui">Pakai rata-rata</span> untuk kembali. Angka ini hanya untuk mencoba dan tidak disimpan.</p>
+<p class="muted">Transfer antar dompet tidak dihitung karena tidak mengubah total saldo. Proyeksi makin tepat bila gaji dan tagihan dicatat sebagai tagihan rutin. Untuk akun yang baru dipakai beberapa hari, perkiraan belanja harian masih kasar.</p>
+
+<!-- ====================================================================== -->
+<h2 class="chapter" id="laporan"><span class="chapter-no">Bab 14</span><br />Laporan &amp; ekspor</h2>
 <p class="lead">Lihat ke mana uang keluarga pergi, bulan demi bulan.</p>
 
 <h3>Membuka laporan</h3>
@@ -709,7 +775,32 @@
 </table>
 
 <!-- ====================================================================== -->
-<h2 class="chapter" id="aktivitas"><span class="chapter-no">Bab 13</span><br />Log aktivitas</h2>
+<h2 class="chapter" id="kekayaan"><span class="chapter-no">Bab 15</span><br />Kekayaan bersih</h2>
+<p class="lead">Semua yang dimiliki keluarga dikurangi semua kewajiban, dari bulan ke bulan.</p>
+
+<table>
+  <tr><th style="width:30%">Bagian</th><th>Isinya</th></tr>
+  <tr><td>Yang dimiliki</td><td>Saldo dompet, tabungan, aset lain, dan piutang yang belum dibayar.</td></tr>
+  <tr><td>Kewajiban</td><td>Utang yang belum dibayar dan sisa cicilan.</td></tr>
+</table>
+<p>Buka <span class="ui">Kekayaan bersih</span>. Angka besar di atas adalah kekayaan bersih hari ini beserta perubahannya dari akhir bulan lalu. Grafik menunjukkan posisinya di akhir setiap bulan selama 12 bulan terakhir. Ketuk baris rincian, misal <em>Sisa cicilan</em>, untuk membuka halamannya.</p>
+
+<h3>Mencatat aset</h3>
+<ol class="steps">
+  <li>Di kartu <span class="ui">Aset lain</span>, tekan <span class="ui">Tambah aset</span>.</li>
+  <li>Pilih jenisnya: <em>Emas</em>, <em>Reksa dana</em>, <em>Saham</em>, <em>Deposito</em>, <em>Properti</em>, <em>Kendaraan</em>, atau <em>Lainnya</em>, lalu isi nama, misal <em>Emas Antam 10 gram</em>.</li>
+  <li>Isi perkiraan <strong>nilai saat ini</strong> dan tanggalnya, lalu simpan.</li>
+</ol>
+
+<h3>Memperbarui nilai</h3>
+<p>Harga emas, reksa dana, dan saham berubah. Sesekali, misal sebulan sekali, ketuk asetnya lalu tekan <span class="ui">Perbarui nilai</span> dan isi nilai terbaru. Nilai lama tetap tersimpan di <em>Riwayat nilai</em>, sehingga grafik bulan-bulan lalu tetap memakai nilai saat itu. Aset yang sudah dijual: perbarui nilainya menjadi 0, atau hapus asetnya bila tidak perlu riwayatnya.</p>
+<div class="note">
+  <span class="label">Tidak mengubah saldo dompet</span>
+  <p>Aset hanya dicatat nilainya. Saat membeli atau menjual aset, catat juga transaksinya di dompet (misal pengeluaran kategori <em>Investasi</em>) agar saldo dompet tetap sesuai.</p>
+</div>
+
+<!-- ====================================================================== -->
+<h2 class="chapter" id="aktivitas"><span class="chapter-no">Bab 16</span><br />Log aktivitas</h2>
 <p class="lead">Tahu siapa yang mencatat, mengubah, atau menghapus sesuatu.</p>
 
 <p>Buka <span class="ui">Log aktivitas</span> dari menu <span class="ui">Lainnya</span> atau sidebar. Setiap perubahan tercatat otomatis, dikelompokkan per hari, dengan nama profil dan jamnya. Contoh:</p>
@@ -721,7 +812,7 @@
 <p class="muted">Log hanya bisa dibaca, tidak bisa diubah atau dihapus. Perubahan sebelum fitur ini ada tidak tercatat.</p>
 
 <!-- ====================================================================== -->
-<h2 class="chapter" id="pengaturan"><span class="chapter-no">Bab 14</span><br />Pengaturan</h2>
+<h2 class="chapter" id="pengaturan"><span class="chapter-no">Bab 17</span><br />Pengaturan</h2>
 <p class="lead">Sesuaikan Lumbung dengan kebiasaan keluarga Anda.</p>
 
 <h3>Anggota keluarga</h3>
@@ -776,7 +867,7 @@
 <p>Buku panduan ini bisa diunduh kapan saja dari halaman Pengaturan maupun halaman depan Lumbung.</p>
 
 <!-- ====================================================================== -->
-<h2 class="chapter" id="tanya"><span class="chapter-no">Bab 15</span><br />Tanya jawab</h2>
+<h2 class="chapter" id="tanya"><span class="chapter-no">Bab 18</span><br />Tanya jawab</h2>
 <p class="lead">Jawaban untuk pertanyaan yang paling sering muncul.</p>
 
 <h4>Apakah suami dan istri bisa mencatat bersamaan dari HP berbeda?</h4>
@@ -802,6 +893,12 @@
 
 <h4>Di log aktivitas tertulis "Tanpa profil". Mengapa?</h4>
 <p>Perubahan itu dibuat dari perangkat yang belum memilih profil. Pilih profil Anda lewat menu profil di kanan atas atau di Pengaturan, agar perubahan berikutnya tercatat atas nama Anda.</p>
+
+<h4>Apa beda Cicilan dan Utang-piutang?</h4>
+<p><a href="#cicilan">Cicilan</a> untuk pinjaman dengan angsuran tetap per bulan dan tenor, seperti KPR, kredit kendaraan, atau paylater; tagihannya dibuat otomatis setiap bulan. <a href="#utang">Utang-piutang</a> untuk pinjam-meminjam dengan kerabat atau teman yang dibayar kapan saja dengan nominal bebas.</p>
+
+<h4>Proyeksi saya minus padahal saldo masih banyak.</h4>
+<p>Periksa daftar <em>Yang terjadwal</em> di halaman Proyeksi. Tagihan yang sudah dibayar tetapi belum ditekan <span class="ui">Catat</span> masih dihitung sebagai terlambat. Catat atau lewati tagihan itu, dan pastikan gaji juga dicatat sebagai tagihan rutin berjenis pemasukan.</p>
 
 <h4>Notifikasi pengingat tagihan tidak muncul.</h4>
 <p>Pastikan sakelar <span class="ui">Pengingat tagihan</span> di Pengaturan menyala di HP tersebut dan notifikasi untuk Lumbung (atau browser) diizinkan di pengaturan HP. Mode hemat baterai atau <em>Jangan Ganggu</em> bisa menunda notifikasi. Di iPhone, Lumbung harus dibuka dari ikon di layar utama.</p>

@@ -45,7 +45,7 @@ export function RecurringRow({ recurring: r, lookups, onRecord, onSkip, onEdit }
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{r.name}</span>
           <span className="block truncate text-sm text-muted-foreground">
-            {recurrenceLabel(r.frequency, r.interval_count)}
+            {r.loan_id ? "Cicilan" : recurrenceLabel(r.frequency, r.interval_count)}
             {wallet ? ` · ${wallet.name}` : ""}
           </span>
         </span>

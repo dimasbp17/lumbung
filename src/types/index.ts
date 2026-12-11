@@ -68,10 +68,16 @@ export interface Transaction {
   recorded_by: string | null
   /** Path of the receipt photo in the "receipts" storage bucket */
   receipt_path: string | null
+  /** Shared by the parts of one purchase split over several categories */
+  split_id: string | null
+  /** Set when this expense pays an installment of a loan */
+  loan_id: string | null
+  /** The bill this transaction was recorded from */
+  recurring_id: string | null
   created_at: string
 }
 
-export type NewTransaction = Omit<Transaction, "id" | "created_at">
+export type NewTransaction = Omit<Transaction, "id" | "created_at" | "split_id" | "loan_id" | "recurring_id">
 
 // ---------------------------------------------------------------------------
 // Phase 2
@@ -130,6 +136,8 @@ export interface RecurringTransaction {
   next_date: string
   end_date: string | null
   is_active: boolean
+  /** Set for the bill of an installment loan; managed from the Cicilan page */
+  loan_id: string | null
 }
 
 export type DebtDirection = "payable" | "receivable"
@@ -209,4 +217,73 @@ export interface HouseholdInvite {
   code: string
   member_id: string | null
   expires_at: string
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5
+// ---------------------------------------------------------------------------
+
+export type LoanKind = "mortgage" | "vehicle" | "credit_card" | "paylater" | "personal" | "other"
+
+export interface Loan {
+  id: string
+  name: string
+  kind: LoanKind
+  lender: string | null
+  installment_amount: number
+  term_months: number
+  /** Due date of installment no. 1 */
+  first_due_date: string
+  /** Installments paid before the loan was recorded in Lumbung */
+  paid_before: number
+  wallet_id: string
+  category_id: string
+  note: string | null
+  created_at: string
+}
+
+export interface LoanWithProgress extends Loan {
+  /** paid_before + payments recorded in Lumbung */
+  paidCount: number
+  /** Installment amount × installments still to pay */
+  remaining: number
+  /** The loan's bill, used to record payments */
+  recurring: RecurringTransaction | null
+}
+
+export type AssetKind = "gold" | "investment" | "stock" | "deposit" | "property" | "vehicle" | "other"
+
+export interface Asset {
+  id: string
+  name: string
+  kind: AssetKind
+  note: string | null
+  created_at: string
+}
+
+export interface AssetWithValue extends Asset {
+  /** Latest recorded value, 0 when none */
+  value: number
+  /** Date of that value */
+  valueDate: string | null
+}
+
+export interface AssetValue {
+  id: string
+  asset_id: string
+  value: number
+  date: string
+}
+
+/** Net worth at the end of one month (the current month ends today). */
+export interface NetWorthPoint {
+  month_end: string
+  wallets: number
+  savings: number
+  assets: number
+  receivables: number
+  payables: number
+  loans: number
+  /** wallets + savings + assets + receivables − payables − loans */
+  total: number
 }

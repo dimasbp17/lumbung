@@ -1,5 +1,6 @@
+import { createElement } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
-import { ChevronDown, ChevronLeft, Globe, LogOut, Settings } from "lucide-react"
+import { ChevronDown, ChevronLeft, Globe, LogOut, Settings, UserPlus, type LucideIcon } from "lucide-react"
 
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useLastMember, useMembers } from "@/hooks/use-members"
+import { useScrolled } from "@/hooks/use-scrolled"
+import { formatLongDate, todayWib } from "@/lib/format"
+import { dockNav, mainNav, planningNav, reportNav, settingsNav } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/providers/auth-context"
 
@@ -34,7 +38,10 @@ const pages: Record<string, PageMeta> = {
   "/anggaran": { title: "Anggaran", back: backToMore },
   "/tabungan": { title: "Tujuan tabungan", back: backToMore },
   "/tagihan": { title: "Tagihan rutin", back: backToMore },
+  "/cicilan": { title: "Cicilan", back: backToMore },
   "/utang": { title: "Utang-piutang", back: backToMore },
+  "/proyeksi": { title: "Proyeksi arus kas", back: backToMore },
+  "/kekayaan": { title: "Kekayaan bersih", back: backToMore },
   "/laporan": { title: "Laporan", back: backToMore },
   "/aktivitas": { title: "Log aktivitas", back: backToMore },
   "/gabung": { title: "Gabung keluarga" },
@@ -45,6 +52,12 @@ const pages: Record<string, PageMeta> = {
     back: { to: "/pengaturan", label: "Pengaturan" },
   },
 }
+
+/** The same icon a page has in the sidebar and dock, so the header confirms where you are. */
+const pageIcons = new Map<string, LucideIcon>([
+  ...[...mainNav, ...planningNav, ...reportNav, ...settingsNav, ...dockNav].map((n) => [n.to, n.icon] as const),
+  ["/gabung", UserPlus],
+])
 
 function ProfileMenu() {
   const navigate = useNavigate()
@@ -120,29 +133,64 @@ function ProfileMenu() {
   )
 }
 
-/** Sticky bar at the top of every app page: page title on the left, profile menu on the right. */
+/**
+ * Sticky bar at the top of every app page: page icon and title on the left,
+ * today's date (desktop) and the profile menu on the right. It sits flat on
+ * the page at the top and turns into a solid bar once content scrolls under it.
+ */
 export function TopBar() {
   const { pathname } = useLocation()
-  const page = pages[pathname.replace(/\/+$/, "") || "/"]
+  const path = pathname.replace(/\/+$/, "") || "/"
+  const page = pages[path]
+  const Icon = pageIcons.get(path)
+  const scrolled = useScrolled()
 
   return (
-    <header className="sticky top-0 z-20 border-b border-foreground/5 bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-[backdrop-filter]:bg-card/65">
-      <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between gap-3 px-4 md:px-10">
-        <div className="flex min-w-0 items-center gap-1">
+    <header
+      className={cn(
+        "sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none",
+        scrolled
+          ? "border-foreground/8 bg-card/90 shadow-[0_10px_30px_-24px_rgb(0_0_0/0.45)] backdrop-blur-xl supports-[backdrop-filter]:bg-card/70"
+          : "border-transparent bg-transparent"
+      )}
+    >
+      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 md:h-18 lg:px-8 xl:px-10">
+        <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
           {page?.back && (
             <Button
               variant="ghost"
               size="icon"
-              className={cn("-ml-2 shrink-0 rounded-full", page.back.mobileOnly && "md:hidden")}
+              className={cn("-ml-2 size-11 shrink-0 rounded-full", page.back.mobileOnly && "md:hidden")}
               nativeButton={false}
               render={<Link to={page.back.to} aria-label={`Kembali ke ${page.back.label}`} />}
             >
               <ChevronLeft className="size-5" />
             </Button>
           )}
-          <h1 className="truncate text-xl font-bold md:text-2xl">{page?.title ?? "Lumbung"}</h1>
+          {Icon && (
+            <span
+              aria-hidden
+              className={cn(
+                "size-9 shrink-0 items-center justify-center rounded-xl bg-ink text-lime md:size-10 dark:bg-lime dark:text-lime-foreground",
+                // The back button takes this place where it shows.
+                !page?.back ? "flex" : page.back.mobileOnly ? "hidden md:flex" : "hidden"
+              )}
+            >
+              {createElement(Icon, { className: "size-[1.15rem] md:size-5", strokeWidth: 2.2 })}
+            </span>
+          )}
+          <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">{page?.title ?? "Lumbung"}</h1>
         </div>
-        <ProfileMenu />
+        <div className="flex shrink-0 items-center gap-3">
+          {/* Beranda already greets with the date. */}
+          {path !== "/beranda" && (
+            <>
+              <p className="hidden text-sm text-muted-foreground lg:block">{formatLongDate(todayWib())}</p>
+              <span aria-hidden className="hidden h-6 w-px bg-border lg:block" />
+            </>
+          )}
+          <ProfileMenu />
+        </div>
       </div>
     </header>
   )

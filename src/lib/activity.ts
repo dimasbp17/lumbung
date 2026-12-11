@@ -2,10 +2,11 @@ import type { Lookups } from "@/hooks/use-lookups"
 import { formatRupiah, formatShortDate, formatSignedRupiah } from "@/lib/format"
 import type { ActivityEntry } from "@/types"
 
-/** Extra names the lookups don't hold: savings goals and debts, by id. */
+/** Extra names the lookups don't hold: savings goals, debts and assets, by id. */
 export interface ActivityNames {
   goals: Map<string, string>
   debts: Map<string, { person: string; direction: string }>
+  assets: Map<string, string>
 }
 
 export interface ActivityText {
@@ -87,7 +88,7 @@ export function describeActivity(entry: ActivityEntry, lookups: Lookups, names: 
         return [!before ? "Foto struk ditambahkan" : !after ? "Foto struk dihapus" : "Foto struk diganti"]
       })()
       return {
-        sentence: `${entry.action === "insert" ? "mencatat" : verb} ${noun}`,
+        sentence: `${entry.action === "insert" ? "mencatat" : verb} ${noun}${row.split_id ? " (dibagi)" : ""}${row.loan_id ? " cicilan" : ""}`,
         detail: joinDetail([money(row.amount), where, date(row.date)]),
         changes: [
           ...changes({
@@ -217,6 +218,35 @@ export function describeActivity(entry: ActivityEntry, lookups: Lookups, names: 
           walletName(row.wallet_id),
         ]),
         changes: [],
+      }
+
+    case "loans":
+      return {
+        sentence: `${verb} cicilan`,
+        detail: joinDetail([str(row.name), money(row.installment_amount) && `${money(row.installment_amount)}/bulan`]),
+        changes: changes({
+          name: { label: "Nama", format: text },
+          installment_amount: { label: "Cicilan per bulan", format: money },
+          term_months: { label: "Tenor", format: (v) => (num(v) === null ? null : `${num(v)} bulan`) },
+          first_due_date: { label: "Cicilan ke-1", format: date },
+          paid_before: { label: "Sudah dibayar sebelumnya", format: (v) => (num(v) === null ? null : `${num(v)} kali`) },
+          wallet_id: { label: "Dompet", format: walletName },
+          category_id: { label: "Kategori", format: categoryName },
+        }),
+      }
+
+    case "assets":
+      return {
+        sentence: `${verb} aset`,
+        detail: str(row.name),
+        changes: changes({ name: { label: "Nama", format: text } }),
+      }
+
+    case "asset_values":
+      return {
+        sentence: entry.action === "delete" ? "menghapus nilai aset" : "memperbarui nilai aset",
+        detail: joinDetail([names.assets.get(str(row.asset_id) ?? ""), money(row.value), date(row.date)]),
+        changes: changes({ value: { label: "Nilai", format: money } }),
       }
 
     default:

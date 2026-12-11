@@ -12,7 +12,7 @@ export function useRecurringTransactions() {
       const { data, error } = await supabase
         .from("recurring_transactions")
         .select(
-          "id, name, type, amount, category_id, wallet_id, to_wallet_id, note, frequency, interval_count, start_date, next_date, end_date, is_active"
+          "id, name, type, amount, category_id, wallet_id, to_wallet_id, note, frequency, interval_count, start_date, next_date, end_date, is_active, loan_id"
         )
         .order("next_date")
         .order("name")
@@ -27,7 +27,7 @@ export function isRecurringFinished(r: RecurringTransaction): boolean {
   return r.end_date !== null && r.next_date > r.end_date
 }
 
-export type RecurringInput = Omit<RecurringTransaction, "id" | "start_date"> & { id?: string }
+export type RecurringInput = Omit<RecurringTransaction, "id" | "start_date" | "loan_id"> & { id?: string }
 
 export function useSaveRecurring() {
   const qc = useQueryClient()
@@ -72,6 +72,8 @@ export function useRecordRecurring() {
       qc.invalidateQueries({ queryKey: QUERY_KEY })
       qc.invalidateQueries({ queryKey: ["transactions"] })
       qc.invalidateQueries({ queryKey: ["wallets"] })
+      qc.invalidateQueries({ queryKey: ["loans"] })
+      qc.invalidateQueries({ queryKey: ["net-worth"] })
     },
   })
 }

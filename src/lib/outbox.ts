@@ -1,6 +1,7 @@
 import { errorMessage } from "@/lib/error"
 import { deleteReceipt, uploadReceipt } from "@/lib/receipt"
 import { supabase } from "@/lib/supabase"
+import { saveTransactionGroup } from "@/hooks/use-transactions"
 import type { NewTransaction } from "@/types"
 
 /**
@@ -16,12 +17,23 @@ export interface OutboxItem {
   /** The login that recorded it; only that login sends it */
   userId: string
   values: Omit<NewTransaction, "receipt_path">
+  /**
+   * A purchase split over several categories: one row per part, sharing
+   * `values` except category and amount. The first part's id is `id`.
+   */
+  split?: { splitId: string; parts: OutboxPart[] } | null
   receipt: Blob | null
   /** Set once the photo is uploaded, so a retry doesn't upload it again */
   receiptPath: string | null
   createdAt: string
   /** Why the server refused it (it then stays until the user deletes it) */
   error: string | null
+}
+
+export interface OutboxPart {
+  id: string
+  category_id: string
+  amount: number
 }
 
 const DB_NAME = "lumbung"
@@ -125,11 +137,20 @@ export function flushOutbox(userId: string, householdId: string): Promise<number
             item.receiptPath = await uploadReceipt(householdId, item.receipt)
             await save(item)
           }
-          const { error } = await supabase
-            .from("transactions")
-            .insert({ id: item.id, ...item.values, receipt_path: item.receiptPath })
-          // 23505: already inserted by an earlier attempt whose answer got lost.
-          if (error && error.code !== "23505") throw error
+          if (item.split) {
+            // Saving the same parts again changes nothing, so a lost answer is harmless.
+            const { splitId, parts } = item.split
+            await saveTransactionGroup(
+              [],
+              parts.map((p) => ({ ...item.values, ...p, receipt_path: item.receiptPath, split_id: splitId }))
+            )
+          } else {
+            const { error } = await supabase
+              .from("transactions")
+              .insert({ id: item.id, ...item.values, receipt_path: item.receiptPath })
+            // 23505: already inserted by an earlier attempt whose answer got lost.
+            if (error && error.code !== "23505") throw error
+          }
           await run("readwrite", (s) => s.delete(item.id))
           sent += 1
         } catch (err) {

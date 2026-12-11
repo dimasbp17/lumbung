@@ -6,6 +6,7 @@ import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { useActivityLog } from "@/hooks/use-activity"
+import { useAssets } from "@/hooks/use-assets"
 import { useDebts } from "@/hooks/use-debts"
 import { useLookups } from "@/hooks/use-lookups"
 import { useSavingsGoals } from "@/hooks/use-savings"
@@ -31,13 +32,15 @@ export function ActivityPage() {
   const { lookups } = useLookups()
   const goals = useSavingsGoals()
   const debts = useDebts()
+  const assets = useAssets()
 
   const names = useMemo<ActivityNames>(
     () => ({
       goals: new Map((goals.data ?? []).map((g) => [g.id, g.name])),
       debts: new Map((debts.data ?? []).map((d) => [d.id, { person: d.person_name, direction: d.direction }])),
+      assets: new Map((assets.data ?? []).map((a) => [a.id, a.name])),
     }),
-    [goals.data, debts.data]
+    [goals.data, debts.data, assets.data]
   )
 
   const days = useMemo(() => {

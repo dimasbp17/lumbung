@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase"
 import type { NewTransaction, Transaction, TransactionType } from "@/types"
 
 export const TRANSACTION_COLUMNS =
-  "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, created_at"
+  "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, split_id, loan_id, recurring_id, created_at"
 
 export function normalizeTransactions(rows: Transaction[]): Transaction[] {
   // bigint from PostgREST may arrive as a string; make sure it is a number.
@@ -57,16 +57,65 @@ export function useAllTransactionsBetween(start: string, end: string, enabled = 
   })
 }
 
+/** The latest `limit` entries; the parts of a split purchase count as one entry. */
 export function useRecentTransactions(limit = 5) {
   return useQuery({
     queryKey: ["transactions", "recent", limit],
     queryFn: async () => {
+      // Extra rows so that split purchases (several rows each) still fill the list.
       const { data, error } = await supabase
         .from("transactions")
         .select(TRANSACTION_COLUMNS)
         .order("date", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(limit)
+        .order("id")
+        .limit(limit * 4)
+      if (error) throw error
+      return groupSplits(normalizeTransactions(data)).slice(0, limit)
+    },
+  })
+}
+
+/** One row of a list: a single transaction, or the parts of a split purchase. */
+export interface TransactionEntry {
+  /** First part; carries the shared fields (date, wallet, note, ...) */
+  transaction: Transaction
+  /** Every part present in the list, in list order (one for a plain transaction) */
+  parts: Transaction[]
+  /** Sum of the parts */
+  amount: number
+}
+
+/** Puts the parts of each split purchase together, keeping the list order. */
+export function groupSplits(transactions: Transaction[]): TransactionEntry[] {
+  const entries: TransactionEntry[] = []
+  const bySplit = new Map<string, TransactionEntry>()
+  for (const t of transactions) {
+    const existing = t.split_id ? bySplit.get(t.split_id) : undefined
+    if (existing) {
+      existing.parts.push(t)
+      existing.amount += t.amount
+      continue
+    }
+    const entry = { transaction: t, parts: [t], amount: t.amount }
+    if (t.split_id) bySplit.set(t.split_id, entry)
+    entries.push(entry)
+  }
+  return entries
+}
+
+/** Every part of one split purchase, largest first. */
+export function useSplitParts(splitId: string | null) {
+  return useQuery({
+    queryKey: ["transactions", "split", splitId],
+    enabled: Boolean(splitId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select(TRANSACTION_COLUMNS)
+        .eq("split_id", splitId!)
+        .order("amount", { ascending: false })
+        .order("id")
       if (error) throw error
       return normalizeTransactions(data)
     },
@@ -77,8 +126,11 @@ function useInvalidateTransactions() {
   const qc = useQueryClient()
   return () => {
     qc.invalidateQueries({ queryKey: ["transactions"] })
-    // Wallet balances change as well.
+    // Wallet balances change as well, and so may a loan's progress.
     qc.invalidateQueries({ queryKey: ["wallets"] })
+    qc.invalidateQueries({ queryKey: ["loans"] })
+    qc.invalidateQueries({ queryKey: ["recurring"] })
+    qc.invalidateQueries({ queryKey: ["net-worth"] })
   }
 }
 
@@ -92,6 +144,39 @@ export function useSaveTransaction() {
         : await supabase.from("transactions").insert({ id: newId ?? crypto.randomUUID(), ...values })
       // 23505 on our own id: an earlier attempt already arrived.
       if (error && !(newId && error.code === "23505")) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
+/** A transaction row as sent to save_transaction_group. */
+export type TransactionRow = NewTransaction & { id: string; split_id: string | null }
+
+/**
+ * Saves a split purchase in one request: `rows` are the parts as they should
+ * be, `oldIds` the rows stored before (those missing from `rows` are deleted).
+ * Also turns a single transaction into a split one and back.
+ */
+export async function saveTransactionGroup(oldIds: string[], rows: TransactionRow[]) {
+  const { error } = await supabase.rpc("save_transaction_group", { p_old_ids: oldIds, p_rows: rows })
+  if (error) throw error
+}
+
+export function useSaveTransactionGroup() {
+  const invalidate = useInvalidateTransactions()
+  return useMutation({
+    mutationFn: ({ oldIds, rows }: { oldIds: string[]; rows: TransactionRow[] }) => saveTransactionGroup(oldIds, rows),
+    onSuccess: invalidate,
+  })
+}
+
+/** Deletes every part of a split purchase. */
+export function useDeleteTransactionGroup() {
+  const invalidate = useInvalidateTransactions()
+  return useMutation({
+    mutationFn: async (splitId: string) => {
+      const { error } = await supabase.from("transactions").delete().eq("split_id", splitId)
+      if (error) throw error
     },
     onSuccess: invalidate,
   })

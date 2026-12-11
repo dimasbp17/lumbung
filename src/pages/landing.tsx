@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import {
   ArrowDownLeft,
@@ -17,6 +16,7 @@ import { IconBadge } from "@/components/common/icon-badge"
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Logo } from "@/components/layout/logo"
 import { Button } from "@/components/ui/button"
+import { useScrolled } from "@/hooks/use-scrolled"
 import { formatRupiah } from "@/lib/format"
 import { USER_GUIDE_FILE_NAME, USER_GUIDE_URL } from "@/lib/user-guide"
 import { cn } from "@/lib/utils"
@@ -60,6 +60,10 @@ const extras = [
   { title: "Login keluarga", description: "Pasangan masuk dengan email sendiri ke catatan yang sama." },
   { title: "Catat tanpa sinyal", description: "Transaksi tersimpan di HP dan terkirim saat online." },
   { title: "Pengingat tagihan", description: "Notifikasi pagi hari saat tagihan jatuh tempo." },
+  { title: "Bagi ke beberapa kategori", description: "Satu struk belanja dibagi ke dapur, mandi, dan lainnya." },
+  { title: "Cicilan", description: "KPR, kendaraan, dan paylater: sisa dan bulan lunasnya." },
+  { title: "Proyeksi arus kas", description: "Perkiraan saldo sampai gajian, dengan peringatan bila kurang." },
+  { title: "Kekayaan bersih", description: "Aset dikurangi utang dan cicilan, dari bulan ke bulan." },
 ]
 
 /** The expense categories every new account starts with (see setup_new_account in the initial migration). */
@@ -219,18 +223,6 @@ function WalletPreview() {
       </div>
     </div>
   )
-}
-
-/** true once the window has scrolled past a few pixels. */
-function useScrolled(threshold = 8) {
-  const [scrolled, setScrolled] = useState(() => window.scrollY > threshold)
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > threshold)
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    return () => window.removeEventListener("scroll", update)
-  }, [threshold])
-  return scrolled
 }
 
 export function LandingPage() {

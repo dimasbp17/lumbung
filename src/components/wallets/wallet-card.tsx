@@ -33,7 +33,7 @@ export function WalletCard({ wallet, onClick }: WalletCardProps) {
       <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 -z-10 size-28 rounded-full bg-black/10" />
 
       <span className="flex items-start justify-between gap-3">
-        <span className="flex size-11 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/25 backdrop-blur-sm [&_svg]:size-5">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/25 [&_svg]:size-5">
           {createElement(getIcon(wallet.icon))}
         </span>
         <span className="rounded-full bg-white/18 px-2.5 py-1 text-xs font-medium ring-1 ring-white/20">

@@ -95,7 +95,7 @@ export function DebtForm({ debt, initialDirection = "payable", onDone, onDeleted
             onClick={() => setDirection(o.value)}
             className={cn(
               "flex h-14 flex-col items-center justify-center rounded-xl text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              direction === o.value ? "bg-card font-semibold shadow-soft" : "text-muted-foreground"
+              direction === o.value ? "bg-card font-semibold ring-1 ring-foreground/10" : "text-muted-foreground"
             )}
           >
             {o.label}

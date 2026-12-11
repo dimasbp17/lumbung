@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from "react"
-import { ArrowDown, Trash } from "lucide-react"
+import { ArrowDown, Split, Trash } from "lucide-react"
 import { toast } from "sonner"
 
 import { AmountInput } from "@/components/common/amount-input"
 import { ConfirmDelete } from "@/components/common/confirm-delete"
 import { Field } from "@/components/common/field"
+import { ErrorMessage, Loading } from "@/components/common/status"
 import { CategoryPicker } from "@/components/transactions/category-picker"
 import { MemberPicker } from "@/components/transactions/member-picker"
 import { ReceiptField } from "@/components/transactions/receipt-field"
+import { SplitEditor } from "@/components/transactions/split-editor"
+import { splitRemainder, type SplitPartDraft } from "@/components/transactions/split-values"
 import { WalletPicker } from "@/components/transactions/wallet-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +18,14 @@ import { Textarea } from "@/components/ui/textarea"
 import { useCategories } from "@/hooks/use-categories"
 import { useHousehold } from "@/hooks/use-household"
 import { useLastMember, useMembers } from "@/hooks/use-members"
-import { useDeleteTransaction, useSaveTransaction } from "@/hooks/use-transactions"
+import {
+  useDeleteTransaction,
+  useDeleteTransactionGroup,
+  useSaveTransaction,
+  useSaveTransactionGroup,
+  useSplitParts,
+  type TransactionRow,
+} from "@/hooks/use-transactions"
 import { lastWalletId, rememberWallet, useWallets } from "@/hooks/use-wallets"
 import { errorMessage } from "@/lib/error"
 import { addToOutbox, isNetworkError } from "@/lib/outbox"
@@ -53,7 +63,23 @@ const typeOptions: { value: TransactionType; label: string; className: string }[
 
 type FormErrors = Partial<Record<"amount" | "date" | "category" | "wallet" | "toWallet", string>>
 
-export function TransactionForm({ transaction, initialType, onDone }: TransactionFormProps) {
+/** Loads every part first when the transaction is part of a split purchase. */
+export function TransactionForm(props: TransactionFormProps) {
+  const splitId = props.transaction?.split_id ?? null
+  const parts = useSplitParts(splitId)
+  if (!splitId) return <TransactionFields {...props} storedParts={null} />
+  if (parts.isPending) return <Loading />
+  if (parts.error) return <ErrorMessage message={errorMessage(parts.error)} />
+  if (parts.data.length === 0) return <ErrorMessage message="Transaksi ini sudah dihapus." />
+  return <TransactionFields {...props} storedParts={parts.data} />
+}
+
+interface TransactionFieldsProps extends TransactionFormProps {
+  /** Every stored part when editing a split purchase, otherwise null */
+  storedParts: Transaction[] | null
+}
+
+function TransactionFields({ transaction, initialType, onDone, storedParts }: TransactionFieldsProps) {
   const { data: allCategories = [] } = useCategories()
   const { data: wallets = [] } = useWallets()
   const { data: members = [] } = useMembers()
@@ -61,16 +87,26 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   const { session } = useAuth()
   const { data: household } = useHousehold()
   const save = useSaveTransaction()
+  const saveGroup = useSaveTransactionGroup()
   const remove = useDeleteTransaction()
+  const removeGroup = useDeleteTransactionGroup()
   const [receipt, setReceipt] = useState<ReceiptChange>(noReceiptChange)
   const [uploading, setUploading] = useState(false)
 
   const [type, setType] = useState<TransactionType>(
     transaction?.type ?? initialType ?? "expense"
   )
-  const [amount, setAmountState] = useState(transaction?.amount ?? 0)
+  const [amount, setAmountState] = useState(
+    storedParts ? storedParts.reduce((s, p) => s + p.amount, 0) : (transaction?.amount ?? 0)
+  )
   const [date, setDateState] = useState(transaction?.date ?? todayWib())
   const [categoryId, setCategoryIdState] = useState<string | null>(transaction?.category_id ?? null)
+  const [splitting, setSplitting] = useState(Boolean(storedParts && storedParts.length > 1))
+  const [parts, setPartsState] = useState<SplitPartDraft[]>(
+    storedParts && storedParts.length > 1
+      ? storedParts.map((p) => ({ id: p.id, categoryId: p.category_id, amount: p.amount }))
+      : []
+  )
   const [selectedWalletId, setWalletIdState] = useState<string | null>(transaction?.wallet_id ?? null)
   const [toWalletId, setToWalletIdState] = useState<string | null>(transaction?.to_wallet_id ?? null)
   const [note, setNote] = useState(transaction?.note ?? "")
@@ -82,6 +118,7 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   // Chosen up front so a save that is retried (or sent later from the outbox)
   // is still the same transaction.
   const [newId] = useState(() => crypto.randomUUID())
+  const [newSplitId] = useState(() => crypto.randomUUID())
 
   // A field's error message disappears as soon as that field changes.
   const clearingErrors =
@@ -103,6 +140,27 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     if (id && id === toWalletId) setToWalletIdState(null)
   }, "wallet", "toWallet")
   const setToWalletId = clearingErrors(setToWalletIdState, "toWallet")
+  const setParts = clearingErrors(setPartsState, "category")
+
+  // A loan payment stays a single expense: its count drives the loan's schedule.
+  const isLoanPayment = Boolean(transaction?.loan_id)
+  const canSplit = type !== "transfer" && !isLoanPayment
+
+  const startSplit = () => {
+    // The first part keeps this transaction's id, so editing updates the row in place.
+    const firstId = storedParts?.[0]?.id ?? transaction?.id ?? newId
+    setParts([
+      { id: firstId, categoryId, amount },
+      { id: crypto.randomUUID(), categoryId: null, amount: 0 },
+    ])
+    setSplitting(true)
+  }
+
+  const stopSplit = () => {
+    setCategoryIdState(parts[0]?.categoryId ?? categoryId)
+    setSplitting(false)
+    setErrors((prev) => ({ ...prev, category: undefined }))
+  }
 
   // Defaults follow the latest data until the user picks something
   // (wallet/member data may finish loading after the form opens).
@@ -121,6 +179,8 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     setErrors({})
     const current = allCategories.find((c) => c.id === categoryId)
     if (current && current.type !== next) setCategoryIdState(null)
+    if (next === "transfer") setSplitting(false)
+    else setPartsState((prev) => prev.map((p) => ({ ...p, categoryId: null })))
   }
 
   const validate = (): FormErrors => {
@@ -131,6 +191,13 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     if (type === "transfer") {
       if (!toWalletId) e.toWallet = "Pilih dompet tujuan."
       else if (toWalletId === walletId) e.toWallet = "Dompet tujuan harus berbeda."
+    } else if (splitting) {
+      const chosen = parts.map((p) => p.categoryId)
+      if (parts.length < 2) e.category = "Bagi ke paling sedikit 2 kategori."
+      else if (chosen.some((c) => !c)) e.category = "Pilih kategori untuk setiap bagian."
+      else if (new Set(chosen).size < chosen.length) e.category = "Kategori tiap bagian harus berbeda."
+      else if (parts.some((p) => p.amount <= 0)) e.category = "Nominal tiap bagian harus lebih dari 0."
+      else if (splitRemainder(amount, parts) !== 0) e.category = "Jumlah semua bagian harus sama dengan nominal."
     } else if (!categoryId) {
       e.category = "Pilih kategori."
     }
@@ -143,11 +210,12 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const split = splitting && type !== "transfer"
     const values = {
       type,
       amount,
       date,
-      category_id: type === "transfer" ? null : categoryId,
+      category_id: type === "transfer" ? null : split ? parts[0].categoryId : categoryId,
       wallet_id: walletId!,
       to_wallet_id: type === "transfer" ? toWalletId : null,
       note: note.trim() || null,
@@ -159,11 +227,20 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
       toast.success(message)
       onDone()
     }
+    const splitParts = split
+      ? parts.map((p) => ({ id: p.id, category_id: p.categoryId!, amount: p.amount }))
+      : null
     // Without a connection a new transaction waits on the device (lib/outbox.ts).
     const queue = async () => {
       if (!session) return false
       try {
-        await addToOutbox({ id: newId, userId: session.user.id, values, receipt: receipt.file })
+        await addToOutbox({
+          id: splitParts ? splitParts[0].id : newId,
+          userId: session.user.id,
+          values,
+          split: splitParts ? { splitId: newSplitId, parts: splitParts } : null,
+          receipt: receipt.file,
+        })
         afterSave("Tersimpan di perangkat. Dikirim otomatis saat online.")
         return true
       } catch {
@@ -189,7 +266,22 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         uploadedPath = await uploadReceipt(household?.householdId ?? session.user.id, receipt.file)
         receiptPath = uploadedPath
       }
-      await save.mutateAsync({ id: transaction?.id, newId, ...values, receipt_path: receiptPath })
+      if (splitParts || storedParts) {
+        // Split purchases, and a split one turned back into a single transaction,
+        // are saved as a group in one request.
+        const oldIds = storedParts ? storedParts.map((p) => p.id) : transaction ? [transaction.id] : []
+        const rows: TransactionRow[] = splitParts
+          ? splitParts.map((p) => ({
+              ...values,
+              ...p,
+              receipt_path: receiptPath,
+              split_id: transaction?.split_id ?? newSplitId,
+            }))
+          : [{ ...values, id: oldIds[0], receipt_path: receiptPath, split_id: null }]
+        await saveGroup.mutateAsync({ oldIds, rows })
+      } else {
+        await save.mutateAsync({ id: transaction?.id, newId, ...values, receipt_path: receiptPath })
+      }
       // The old photo is only removed once the transaction no longer points to it.
       if (storedPath && storedPath !== receiptPath) void deleteReceipt(storedPath)
       afterSave(transaction ? "Transaksi diperbarui" : "Transaksi dicatat")
@@ -211,7 +303,8 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   const handleDelete = async () => {
     if (!transaction) return
     try {
-      await remove.mutateAsync(transaction.id)
+      if (transaction.split_id) await removeGroup.mutateAsync(transaction.split_id)
+      else await remove.mutateAsync(transaction.id)
       void deleteReceipt(transaction.receipt_path)
       toast.success("Transaksi dihapus")
       setConfirmDelete(false)
@@ -236,8 +329,9 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
             aria-checked={type === o.value}
             data-active={type === o.value}
             onClick={() => changeType(o.value)}
+            disabled={isLoanPayment && o.value !== "expense"}
             className={cn(
-              "h-11 rounded-xl text-sm font-semibold text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:shadow-soft",
+              "h-11 rounded-xl text-sm font-semibold text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40",
               o.className
             )}
           >
@@ -245,6 +339,12 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
           </button>
         ))}
       </div>
+
+      {isLoanPayment && (
+        <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">
+          Ini pembayaran cicilan. Menghapusnya membuat cicilan itu kembali belum dibayar.
+        </p>
+      )}
 
       <Field label="Nominal" htmlFor="amount" error={errors.amount}>
         <AmountInput
@@ -293,14 +393,34 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
               invalid={Boolean(errors.wallet)}
             />
           </Field>
-          <Field label="Kategori" error={errors.category}>
-            <CategoryPicker
-              categories={categories}
-              value={categoryId}
-              onChange={setCategoryId}
-              invalid={Boolean(errors.category)}
-            />
-          </Field>
+          {splitting ? (
+            <Field label="Dibagi ke beberapa kategori" error={errors.category}>
+              <SplitEditor
+                parts={parts}
+                onChange={setParts}
+                categories={categories}
+                total={amount}
+                invalid={Boolean(errors.category)}
+              />
+              <Button type="button" variant="ghost" className="h-11 justify-self-start" onClick={stopSplit}>
+                Pakai satu kategori saja
+              </Button>
+            </Field>
+          ) : (
+            <Field label="Kategori" error={errors.category}>
+              <CategoryPicker
+                categories={categories}
+                value={categoryId}
+                onChange={setCategoryId}
+                invalid={Boolean(errors.category)}
+              />
+              {canSplit && categories.length >= 2 && (
+                <Button type="button" variant="outline" className="h-11 justify-self-start" onClick={startSplit}>
+                  <Split /> Bagi ke beberapa kategori
+                </Button>
+              )}
+            </Field>
+          )}
         </>
       )}
 
@@ -354,10 +474,10 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         <Button
           type="submit"
           size="lg"
-          disabled={save.isPending || uploading}
+          disabled={save.isPending || saveGroup.isPending || uploading}
           className="sm:min-w-40"
         >
-          {uploading ? "Mengunggah foto…" : save.isPending ? "Menyimpan…" : "Simpan"}
+          {uploading ? "Mengunggah foto…" : save.isPending || saveGroup.isPending ? "Menyimpan…" : "Simpan"}
         </Button>
       </div>
 
@@ -365,13 +485,16 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title="Hapus transaksi ini?"
-        description={
+        description={[
+          storedParts && storedParts.length > 1 ? `Semua ${storedParts.length} bagiannya ikut terhapus.` : null,
           transaction?.receipt_path
             ? "Transaksi dan foto struknya tidak bisa dikembalikan. Saldo dompet akan dihitung ulang."
-            : "Transaksi yang dihapus tidak bisa dikembalikan. Saldo dompet akan dihitung ulang."
-        }
+            : "Transaksi yang dihapus tidak bisa dikembalikan. Saldo dompet akan dihitung ulang.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onConfirm={handleDelete}
-        pending={remove.isPending}
+        pending={remove.isPending || removeGroup.isPending}
       />
     </form>
   )
