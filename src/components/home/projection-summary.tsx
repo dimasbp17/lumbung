@@ -8,12 +8,12 @@ import { formatLongDate, formatRupiah, formatShortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** Expected balance at the end of the period. Hidden until there is something to project. */
-export function ProjectionSummary() {
+export function ProjectionSummary({ className }: { className?: string }) {
   const { projection, endDate, hasWallets } = useCashFlowProjection("period")
   if (!projection || !endDate || !hasWallets) return null
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Perkiraan akhir periode</CardTitle>
         <CardAction>

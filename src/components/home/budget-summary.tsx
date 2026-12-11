@@ -19,7 +19,15 @@ import type { Transaction } from "@/types"
 const MAX_ITEMS = 3
 
 /** The budgets closest to (or over) their limit this period. Hidden without budgets. */
-export function BudgetSummary({ transactions, lookups }: { transactions: Transaction[]; lookups: Lookups }) {
+export function BudgetSummary({
+  transactions,
+  lookups,
+  className,
+}: {
+  transactions: Transaction[]
+  lookups: Lookups
+  className?: string
+}) {
   const { data: budgets = [] } = useBudgets()
   const { data: bills = [] } = useRecurringTransactions()
   const period = usePeriod()
@@ -30,7 +38,7 @@ export function BudgetSummary({ transactions, lookups }: { transactions: Transac
   )
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Anggaran periode ini</CardTitle>
         <CardAction>

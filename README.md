@@ -120,8 +120,9 @@ cukup daftar akun baru.
   (nama, ikon, warna), dan dinonaktifkan
 - **Landing page** (`/`): perkenalan aplikasi; tombolnya berubah menjadi "Buka Beranda" jika sudah masuk
 - **Top bar**: judul halaman di kiri; menu profil di kanan (ganti profil perangkat, Pengaturan, Halaman depan, Keluar)
-- **Beranda** (`/beranda`): total saldo, ringkasan periode (pemasukan, pengeluaran, selisih),
-  grafik donut pengeluaran per kategori, 5 transaksi terakhir
+- **Beranda** (`/beranda`): dasbor dengan total saldo dan progres hari periode, kartu pemasukan,
+  pengeluaran, dan selisih (dibanding periode lalu sampai hari yang sama), grafik pengeluaran berjalan
+  vs periode lalu, donut pengeluaran per kategori, dan 6 transaksi terakhir; grid 3 kolom di layar lebar
 - **Pengaturan**: format `Rp 1.500.000`, tanggal awal periode bulanan (1–28, misal tanggal gajian),
   mode terang/gelap/ikuti HP
 

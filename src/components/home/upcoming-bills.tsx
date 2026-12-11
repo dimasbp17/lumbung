@@ -15,7 +15,7 @@ import type { RecurringTransaction } from "@/types"
 const MAX_ITEMS = 4
 
 /** Overdue bills and those due within a week. Hidden when there are none. */
-export function UpcomingBills({ lookups }: { lookups: Lookups }) {
+export function UpcomingBills({ lookups, className }: { lookups: Lookups; className?: string }) {
   const { data = [] } = useRecurringTransactions()
   const [recording, setRecording] = useState<RecurringTransaction | null>(null)
   const [open, setOpen] = useState(false)
@@ -26,7 +26,7 @@ export function UpcomingBills({ lookups }: { lookups: Lookups }) {
   if (upcoming.length === 0) return null
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle className="text-lg font-semibold">Tagihan terdekat</CardTitle>
         <CardAction>

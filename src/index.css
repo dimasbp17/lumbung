@@ -260,8 +260,45 @@
 
 /* ---------------------------------------------------------------------------
  * Motion: the app keeps only short hover/press transitions and the sheet and
- * dialog open/close animations. All of it is switched off for reduced motion.
+ * dialog open/close animations. The landing page adds one-time scroll
+ * entrances (below). All of it is switched off for reduced motion.
  * ------------------------------------------------------------------------- */
+
+/* Landing: an element enters once when it scrolls into view (see <Reveal>). */
+@layer components {
+    [data-reveal] {
+        transition-property: opacity, transform;
+        transition-duration: 700ms;
+        transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: var(--reveal-delay, 0ms);
+    }
+    [data-reveal]:not([data-shown]) {
+        opacity: 0;
+    }
+    [data-reveal="rise"]:not([data-shown]) {
+        transform: translateY(1.75rem);
+    }
+    [data-reveal="left"]:not([data-shown]) {
+        transform: translateX(-2.5rem);
+    }
+    [data-reveal="right"]:not([data-shown]) {
+        transform: translateX(2.5rem);
+    }
+    [data-reveal="pop"]:not([data-shown]) {
+        transform: scale(0.88);
+    }
+
+    /* A line that draws itself; the path needs pathLength="1". */
+    .draw-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1) var(--reveal-delay, 0ms);
+    }
+    [data-shown] .draw-path {
+        stroke-dashoffset: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -270,5 +307,13 @@
         animation-iteration-count: 1 !important;
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .draw-path {
+        stroke-dashoffset: 0 !important;
     }
 }

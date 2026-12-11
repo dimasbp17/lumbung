@@ -51,11 +51,10 @@ function SidebarLink({ item }: { item: NavItem }) {
       to={item.to}
       className={({ isActive }) =>
         cn(
-          "relative flex h-12 shrink-0 items-center gap-3 rounded-full px-4 text-[0.95rem] transition-colors",
+          "relative flex h-[2.875rem] shrink-0 items-center gap-3 rounded-full px-4 text-[0.95rem] transition-colors",
           isActive
-            ? // Inverted pill: light on the dark panel, so the current page is obvious at a glance.
-              // Not lime, so it does not compete with the "Catat transaksi" button above it.
-              "bg-sidebar-foreground font-semibold text-ink [&_svg]:text-primary dark:[&_svg]:text-ink"
+            ? // A clear but quiet pill: brighter than hover, lime icon, bold label.
+              "bg-white/15 font-semibold text-sidebar-foreground ring-1 ring-white/10 [&_svg]:text-lime"
             : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
         )
       }
