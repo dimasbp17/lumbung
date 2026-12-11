@@ -27,7 +27,10 @@ Pilih salah satu:
    **urut berdasarkan nama file** (nama diawali tanggal). Setiap ada file migrasi baru,
    jalankan file itu saja.
    Migrasi Fase 3 (`20261211000000_phase3.sql`) juga membuat bucket Storage privat `receipts`
-   untuk foto struk beserta aturan aksesnya.
+   untuk foto struk beserta aturan aksesnya. Migrasi Fase 4
+   (`20261211010000_phase4_households.sql`) mengubah aturan akses semua tabel menjadi per akun
+   keluarga; data lama tetap utuh dan setiap akun yang sudah ada otomatis menjadi pemilik
+   keluarganya sendiri.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -66,6 +69,10 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 > Nama lama `VITE_SUPABASE_ANON_KEY` tetap didukung. Setiap kali `.env` diubah,
 > hentikan dan jalankan ulang `pnpm dev`.
 
+`VITE_VAPID_PUBLIC_KEY` (opsional) mengaktifkan pengingat tagihan; lihat
+[Pengingat tagihan](#pengingat-tagihan-push-notification). Tanpa variabel ini, kartu pengingat
+tidak muncul di Pengaturan.
+
 ### 4. Jalankan
 
 ```bash
@@ -86,7 +93,7 @@ cukup daftar akun baru.
 
 ## Fitur
 
-### ✅ Fase 1 — MVP (selesai)
+### ✅ Fase 1: MVP (selesai)
 
 - **Akun & profil keluarga**
   - Daftar, masuk, dan lupa password (reset lewat email)
@@ -116,7 +123,7 @@ cukup daftar akun baru.
 - **Pengaturan**: format `Rp 1.500.000`, tanggal awal periode bulanan (1–28, misal tanggal gajian),
   mode terang/gelap/ikuti HP
 
-### ✅ Fase 2 — Pengelolaan lanjutan (selesai)
+### ✅ Fase 2: Pengelolaan lanjutan (selesai)
 
 - **Anggaran** (`/anggaran`): batas belanja per kategori pengeluaran, berlaku setiap periode;
   progres terpakai/sisa, tanda "Hampir habis" (≥ 80%) dan "Terlampaui"; ringkasan di Beranda;
@@ -144,7 +151,7 @@ cukup daftar akun baru.
 - Banner "Anda sedang offline"
 - Ikon dibuat dari `public/images/logo-lumbung.svg` dengan `pnpm pwa:icons`
 
-### ✅ Fase 3 — Laporan & pelengkap (selesai)
+### ✅ Fase 3: Laporan & pelengkap (selesai)
 
 - **Laporan** (`/laporan`): **Bulanan** (mengikuti periode bulanan) dengan perbandingan terhadap
   periode lalu dan grafik pengeluaran per hari; **Tahunan** (12 periode yang dimulai Januari–Desember)
@@ -166,13 +173,34 @@ cukup daftar akun baru.
   seluruh data akun dengan isi cadangan dalam satu transaksi database (berhasil semua atau tidak
   berubah sama sekali). Bisa dipulihkan ke akun lain. Foto struk tidak ikut di dalam file
 
+### ✅ Fase 4: Offline, login keluarga, pengingat (selesai)
+
+- **Catat saat offline**: transaksi baru (termasuk foto struk) disimpan di perangkat (IndexedDB)
+  bila tidak ada koneksi atau koneksi putus saat menyimpan, lalu dikirim otomatis saat online
+  (saat aplikasi dibuka, saat koneksi kembali, dan tiap menit). Banner di bawah judul halaman
+  menampilkan jumlah yang menunggu; daftarnya bisa dibuka, dikirim manual, atau dihapus. Transaksi
+  yang ditolak server tidak dikirim ulang. Kategori, dompet, profil, dan pengaturan disimpan di
+  perangkat agar form tetap bisa dibuka offline. Mengubah/menghapus tetap butuh koneksi
+- **Login keluarga** (Pengaturan → Login keluarga): pemilik mengundang anggota lewat tautan
+  `/gabung?kode=…` (berlaku 7 hari, sekali pakai). Anggota masuk dengan email sendiri ke data yang
+  sama, bisa diikat ke satu profil sehingga "Dicatat oleh" dan log aktivitas mengikuti login, bukan
+  pilihan perangkat. Pemilik bisa mengeluarkan login; anggota bisa keluar sendiri. Memulihkan
+  cadangan hanya untuk pemilik
+- **Pengingat tagihan** (Pengaturan → Pengingat tagihan): push notification setiap pagi ±07.00 WIB
+  untuk tagihan rutin (selain pemasukan) yang jatuh tempo hari ini, besok, atau terlewat. Satu
+  ringkasan per perangkat; ketuk untuk membuka Tagihan rutin. Di iPhone/iPad hanya setelah
+  Lumbung dipasang ke layar utama (iOS 16.4+)
+
 ---
 
 ## Catatan teknis
 
 - **Nominal** disimpan sebagai `bigint` (Rupiah, tanpa desimal) dan wajib `> 0`.
 - **Tanggal** transaksi bertipe `date`; "hari ini" dihitung dalam zona **Asia/Jakarta (WIB)**.
-- **Keamanan data:** semua tabel memakai RLS `user_id = auth.uid()`. Foreign key komposit
+- **Keamanan data:** semua tabel memakai RLS `user_id = household_id()`. Kolom `user_id` berisi id
+  akun keluarga, yaitu id login pemiliknya; `household_id()` memetakan login yang sedang masuk ke
+  keluarganya lewat tabel `household_members` (login yang belum bergabung = keluarganya sendiri).
+  Undangan, bergabung, keluar, dan mengeluarkan login hanya lewat fungsi database. Foreign key komposit
   `(id, user_id)` memastikan transaksi tidak bisa merujuk dompet/kategori/profil milik akun lain.
   View `wallet_balances` memakai `security_invoker` sehingga RLS tetap berlaku.
 - **Saldo dompet** = saldo awal + pemasukan − pengeluaran ± transfer − setoran tabungan
@@ -184,9 +212,16 @@ cukup daftar akun baru.
 - **Log aktivitas**: trigger `log_activity` (security definer) menulis ke `activity_log`. Aplikasi
   mengirim profil perangkat lewat header `x-lumbung-member`; trigger hanya memakainya jika profil itu
   milik akun yang sama, dan menyalin namanya agar log tetap terbaca setelah profil diubah/dihapus.
+  Login yang diikat ke profil selalu tercatat sebagai profil itu (header diabaikan); kolom
+  `actor_id` menyimpan login yang melakukan perubahan.
   Perubahan berantai (cascade, `set null`) dan pemulihan cadangan tidak dicatat per baris.
 - **Pulihkan cadangan**: fungsi `restore_backup` (security invoker, RLS tetap berlaku) memberi id baru
   untuk setiap baris, sehingga cadangan bisa dipulihkan ke akun lain tanpa bentrok.
+- **Transaksi offline** sudah punya id sejak dibuat di perangkat. Bila kiriman pertama sebenarnya
+  sampai tetapi jawabannya hilang, kiriman ulang ditolak sebagai duplikat (`23505`) dan dianggap
+  terkirim, jadi tidak ada transaksi ganda. Antrean disimpan per login; login lain di perangkat
+  yang sama tidak mengirimnya. Saat offline dengan token kedaluwarsa, sesi yang tersimpan tetap
+  dipakai sampai bisa diperbarui.
 - **Laporan & ekspor** mengambil transaksi per 1.000 baris sampai habis (`fetchAllPages`), karena
   Supabase membatasi 1.000 baris per permintaan.
 - **Validasi ganda:** di form (pesan berbahasa Indonesia) dan di database (check constraint +
@@ -220,6 +255,30 @@ Catatan:
 - Jika memakai **Cloudflare Pages** alih-alih Workers, `wrangler.jsonc` tidak dipakai dan routing SPA
   aktif otomatis selama tidak ada `404.html`.
 
+## Pengingat tagihan (push notification)
+
+Butuh pasangan kunci VAPID, edge function `bill-reminders`, dan jadwal harian di database.
+
+1. Buat kunci: `npx web-push generate-vapid-keys`.
+2. Isi `VITE_VAPID_PUBLIC_KEY` dengan *Public Key* di `.env` dan di variabel build Cloudflare,
+   lalu build/deploy ulang.
+3. Simpan secret edge function lalu deploy (Supabase CLI):
+   ```bash
+   pnpm dlx supabase login
+   pnpm dlx supabase link --project-ref <project-ref>
+   pnpm dlx supabase secrets set VAPID_PUBLIC_KEY=<public> VAPID_PRIVATE_KEY=<private> \
+     VAPID_SUBJECT=mailto:<email-anda> CRON_SECRET=<string-acak-panjang>
+   pnpm dlx supabase functions deploy bill-reminders --no-verify-jwt
+   ```
+   `--no-verify-jwt` karena fungsi dipanggil oleh cron dengan `CRON_SECRET`, bukan oleh login.
+4. Aktifkan ekstensi **pg_cron** dan **pg_net** (Database → Extensions), lalu jalankan
+   `supabase/snippets/bill_reminders_cron.sql` di SQL Editor setelah mengganti `<project-ref>` dan
+   `<cron-secret>`. Jadwalnya 00.00 UTC = 07.00 WIB. Untuk mencoba langsung, jalankan hanya
+   perintah `select net.http_post(...)` di dalamnya.
+
+Langganan yang sudah tidak berlaku (aplikasi dihapus, izin dicabut) dihapus otomatis saat pengiriman.
+Saat keluar dari akun, langganan perangkat itu ikut dihapus.
+
 ## Buku panduan pengguna
 
 Sumber panduan ada di `docs/user-guide/user-guide.html` (bahasa Indonesia). Setelah mengubahnya,
@@ -232,10 +291,12 @@ fitur baru atau perubahan cara pakai.**
 ```
 docs/user-guide/        sumber HTML buku panduan (dicetak ke PDF oleh scripts/build-user-guide.mjs)
 public/downloads/       PDF panduan yang bisa diunduh pengguna
+public/push-sw.js       penanganan push di service worker (dimuat lewat workbox.importScripts)
 supabase/
   migrations/           skema, RLS, trigger akun baru (jalankan urut nama file)
   seed.sql              akun demo kosong untuk Supabase lokal
-  snippets/             skrip SQL sekali pakai (misal reset skema lama)
+  functions/            edge function bill-reminders (pengingat tagihan)
+  snippets/             skrip SQL sekali pakai (reset skema lama, jadwal cron pengingat)
 src/
   components/
     ui/                 komponen shadcn
@@ -246,15 +307,16 @@ src/
                         CategoryPicker, WalletPicker, MemberPicker, TransactionAmount
     reports/            grafik, ringkasan, dan dialog ekspor laporan
     pin/                layar kunci, input PIN, kartu pengaturan PIN
-    settings/           kartu cadangan data
+    settings/           kartu login keluarga, pengingat tagihan, cadangan data
+    pwa/                kartu pasang aplikasi, banner offline & antrean, prompt pembaruan
     budgets/ savings/ recurring/ debts/
     wallets/ categories/ members/ home/ period/ layout/
   hooks/                akses data per entitas (TanStack Query + Supabase)
   lib/                  supabase client, format Rupiah & tanggal, periode, ikon, pesan error,
                         kunci localStorage, laporan, ekspor (CSV/Excel/PDF), cadangan, PIN,
-                        foto struk, teks log aktivitas
+                        foto struk, teks log aktivitas, antrean offline, push, undangan
   pages/                landing, home, transactions, budgets, savings, recurring, debts, reports, activity,
-                        more, wallets, settings, categories, auth/*
+                        more, wallets, settings, categories, join, auth/*
   providers/            auth, tema, form transaksi global
   types/                tipe entitas
 ```

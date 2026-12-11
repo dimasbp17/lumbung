@@ -180,3 +180,33 @@ export interface ActivityEntry {
   new_data: Record<string, unknown> | null
   created_at: string
 }
+
+// ---------------------------------------------------------------------------
+// Phase 4
+// ---------------------------------------------------------------------------
+
+export type HouseholdRole = "owner" | "member"
+
+/** The signed-in login's place in a family account. */
+export interface Household {
+  /** Auth user id of the account that owns the data (the owner's login) */
+  householdId: string
+  role: HouseholdRole
+  /** Profile this login always records as, or null to choose per device */
+  memberId: string | null
+}
+
+export interface HouseholdLogin {
+  user_id: string
+  email: string
+  role: HouseholdRole
+  member_id: string | null
+  joined_at: string
+}
+
+export interface HouseholdInvite {
+  id: string
+  code: string
+  member_id: string | null
+  expires_at: string
+}

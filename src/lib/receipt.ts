@@ -48,9 +48,9 @@ export async function compressReceipt(file: File): Promise<Blob> {
   return blob
 }
 
-/** Uploads into the account's own folder (required by the storage policies) and returns the path. */
-export async function uploadReceipt(userId: string, image: Blob): Promise<string> {
-  const path = `${userId}/${crypto.randomUUID()}.jpg`
+/** Uploads into the family account's folder (required by the storage policies) and returns the path. */
+export async function uploadReceipt(householdId: string, image: Blob): Promise<string> {
+  const path = `${householdId}/${crypto.randomUUID()}.jpg`
   const { error } = await supabase.storage.from(BUCKET).upload(path, image, {
     contentType: "image/jpeg",
     upsert: false,

@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { useHousehold } from "@/hooks/use-household"
 import { STORAGE_KEYS } from "@/lib/storage"
 import { supabase } from "@/lib/supabase"
 import type { Member } from "@/types"
@@ -73,18 +74,22 @@ function subscribe(cb: () => void) {
 }
 
 /**
- * The member last selected on this device. If nothing valid is stored (new
- * device, cleared storage, member deleted), falls back to the first member and
- * `hasChoice` is false so the app can ask who is using this device.
+ * The member this login records as. A login linked to a profile (Pengaturan →
+ * Login keluarga) always uses that profile. Otherwise it is the profile last
+ * chosen on this device; if nothing valid is stored (new device, cleared
+ * storage, member deleted), it falls back to the first member and `hasChoice`
+ * is false so the app can ask who is using this device.
  */
 export function useLastMember() {
   const { data: members = [], isSuccess } = useMembers()
+  const { data: household } = useHousehold()
   const stored = useSyncExternalStore(subscribe, readStored, () => null)
 
+  const linkedMemberId = members.find((m) => m.id === household?.memberId)?.id ?? null
   const storedMemberId = members.find((m) => m.id === stored)?.id ?? null
-  const memberId = storedMemberId ?? members[0]?.id ?? null
-  /** False only once members have loaded and none matches the stored choice. */
-  const hasChoice = !isSuccess || storedMemberId !== null
+  const memberId = linkedMemberId ?? storedMemberId ?? members[0]?.id ?? null
+  /** False only once members have loaded and nothing decides the profile yet. */
+  const hasChoice = !isSuccess || linkedMemberId !== null || storedMemberId !== null
 
   const setLastMember = useCallback((id: string) => {
     try {
@@ -95,5 +100,5 @@ export function useLastMember() {
     listeners.forEach((cb) => cb())
   }, [])
 
-  return { memberId, hasChoice, setLastMember }
+  return { memberId, hasChoice, isLinked: linkedMemberId !== null, setLastMember }
 }

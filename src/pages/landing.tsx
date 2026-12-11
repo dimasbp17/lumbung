@@ -57,6 +57,9 @@ const extras = [
   { title: "Log aktivitas", description: "Lihat siapa menambah, mengubah, atau menghapus catatan." },
   { title: "Kunci PIN", description: "Kunci aplikasi di HP dengan PIN 6 angka." },
   { title: "Cadangan data", description: "Unduh semua catatan ke satu file dan pulihkan kapan saja." },
+  { title: "Login keluarga", description: "Pasangan masuk dengan email sendiri ke catatan yang sama." },
+  { title: "Catat tanpa sinyal", description: "Transaksi tersimpan di HP dan terkirim saat online." },
+  { title: "Pengingat tagihan", description: "Notifikasi pagi hari saat tagihan jatuh tempo." },
 ]
 
 /** The expense categories every new account starts with (see setup_new_account in the initial migration). */
@@ -319,7 +322,7 @@ export function LandingPage() {
                     <MemberAvatar name="Suami" color="#2563eb" className="ring-2 ring-ink" />
                     <MemberAvatar name="Istri" color="#db2777" className="ring-2 ring-ink" />
                   </span>
-                  Gratis, satu akun dipakai berdua
+                  Gratis, satu akun keluarga untuk berdua
                 </p>
               </div>
 

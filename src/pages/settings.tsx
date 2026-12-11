@@ -19,6 +19,8 @@ import { MemberForm } from "@/components/members/member-form"
 import { PinSettingsCard } from "@/components/pin/pin-settings-card"
 import { InstallAppCard } from "@/components/pwa/install-app-card"
 import { BackupCard } from "@/components/settings/backup-card"
+import { HouseholdCard } from "@/components/settings/household-card"
+import { ReminderCard } from "@/components/settings/reminder-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,7 +61,7 @@ export function SettingsPage() {
   const saveSettings = useSaveSettings()
   const period = usePeriod()
   const members = useMembers()
-  const { memberId: deviceMemberId, setLastMember } = useLastMember()
+  const { memberId: deviceMemberId, isLinked, setLastMember } = useLastMember()
 
   const [memberFormOpen, setMemberFormOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
@@ -90,8 +92,9 @@ export function SettingsPage() {
           <CardHeader>
             <CardTitle>Anggota keluarga</CardTitle>
             <CardDescription>
-              Pilih profil yang memakai perangkat ini. Profil terpilih otomatis mengisi
-              "Dicatat oleh" saat mencatat transaksi.
+              {isLinked
+                ? "Login Anda selalu mencatat atas nama profil yang ditandai. Ubah di bagian Login keluarga."
+                : 'Pilih profil yang memakai perangkat ini. Profil terpilih otomatis mengisi "Dicatat oleh" saat mencatat transaksi.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -111,8 +114,8 @@ export function SettingsPage() {
                     <MemberAvatar name={m.name} color={m.color} />
                     <span className="flex-1 font-medium">{m.name}</span>
                     {onThisDevice ? (
-                      <Badge>Perangkat ini</Badge>
-                    ) : (
+                      <Badge>{isLinked ? "Login ini" : "Perangkat ini"}</Badge>
+                    ) : isLinked ? null : (
                       <Button variant="ghost" size="sm" onClick={() => setLastMember(m.id)}>
                         Pakai di sini
                       </Button>
@@ -129,6 +132,8 @@ export function SettingsPage() {
             </Button>
           </CardContent>
         </Card>
+
+        <HouseholdCard />
 
         {/* Categories */}
         <Link
@@ -204,6 +209,8 @@ export function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        <ReminderCard />
 
         <PinSettingsCard />
 

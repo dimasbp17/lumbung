@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useHousehold } from "@/hooks/use-household"
 import { useLastMember, useMembers } from "@/hooks/use-members"
 import { BackupFileError, createBackup, readBackupFile, restoreBackup, type BackupPreview } from "@/lib/backup"
 import { errorMessage } from "@/lib/error"
@@ -33,6 +34,7 @@ export function BackupCard() {
   const inputRef = useRef<HTMLInputElement>(null)
   const { data: members = [] } = useMembers()
   const { memberId } = useLastMember()
+  const isOwner = useHousehold().data?.role !== "member"
   const [downloading, setDownloading] = useState(false)
   const [preview, setPreview] = useState<BackupPreview | null>(null)
   const [restoring, setRestoring] = useState(false)
@@ -90,9 +92,15 @@ export function BackupCard() {
           <Button variant="outline" onClick={download} disabled={downloading}>
             <DatabaseBackup /> {downloading ? "Menyiapkan…" : "Unduh cadangan"}
           </Button>
-          <Button variant="ghost" onClick={() => inputRef.current?.click()}>
-            <Upload /> Pulihkan dari file
-          </Button>
+          {isOwner ? (
+            <Button variant="ghost" onClick={() => inputRef.current?.click()}>
+              <Upload /> Pulihkan dari file
+            </Button>
+          ) : (
+            <p className="w-full text-sm text-muted-foreground">
+              Memulihkan cadangan hanya bisa dilakukan oleh pemilik akun keluarga.
+            </p>
+          )}
           <input
             ref={inputRef}
             type="file"

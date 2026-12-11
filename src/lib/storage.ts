@@ -4,6 +4,8 @@ export const STORAGE_KEYS = {
   lastMember: "lumbung:last-member",
   lastWallet: "lumbung:last-wallet",
   pin: "lumbung:pin",
+  /** Invite code opened while signed out, picked up after signing in */
+  pendingInvite: "lumbung:pending-invite",
 } as const
 
 /** Old (Indonesian) key → new key. */

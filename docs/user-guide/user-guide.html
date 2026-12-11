@@ -260,7 +260,7 @@
   <h2 class="toc-title">Daftar isi</h2>
   <ol class="toc">
     <li><span class="n">1</span><a href="#kenal">Mengenal Lumbung</a><span class="d">istilah penting</span></li>
-    <li><span class="n">2</span><a href="#mulai">Memulai</a><span class="d">daftar, masuk, profil</span></li>
+    <li><span class="n">2</span><a href="#mulai">Memulai</a><span class="d">daftar, undangan, masuk, profil</span></li>
     <li><span class="n">3</span><a href="#tampilan">Berkeliling aplikasi</a><span class="d">beranda &amp; navigasi</span></li>
     <li><span class="n">4</span><a href="#transaksi">Mencatat transaksi</a><span class="d">pengeluaran, pemasukan, transfer</span></li>
     <li><span class="n">5</span><a href="#cari">Melihat &amp; mencari transaksi</a><span class="d">per kategori, periode, pencarian, filter</span></li>
@@ -268,11 +268,11 @@
     <li><span class="n">7</span><a href="#kategori">Kategori</a><span class="d">mengelompokkan transaksi</span></li>
     <li><span class="n">8</span><a href="#anggaran">Anggaran</a><span class="d">batas belanja</span></li>
     <li><span class="n">9</span><a href="#tabungan">Tujuan tabungan</a><span class="d">menabung untuk rencana</span></li>
-    <li><span class="n">10</span><a href="#tagihan">Tagihan rutin</a><span class="d">listrik, SPP, cicilan, gaji</span></li>
+    <li><span class="n">10</span><a href="#tagihan">Tagihan rutin</a><span class="d">listrik, SPP, cicilan, notifikasi</span></li>
     <li><span class="n">11</span><a href="#utang">Utang-piutang</a><span class="d">pinjaman &amp; cicilan</span></li>
     <li><span class="n">12</span><a href="#laporan">Laporan &amp; ekspor</a><span class="d">bulanan, tahunan, PDF, Excel, CSV</span></li>
     <li><span class="n">13</span><a href="#aktivitas">Log aktivitas</a><span class="d">siapa mengubah apa</span></li>
-    <li><span class="n">14</span><a href="#pengaturan">Pengaturan</a><span class="d">anggota, periode, PIN, cadangan data</span></li>
+    <li><span class="n">14</span><a href="#pengaturan">Pengaturan</a><span class="d">login keluarga, pengingat, PIN, cadangan data</span></li>
     <li><span class="n">15</span><a href="#tanya">Tanya jawab</a><span class="d">masalah yang sering ditemui</span></li>
   </ol>
 
@@ -285,11 +285,11 @@
 
 <!-- ====================================================================== -->
 <h2 class="chapter" id="kenal"><span class="chapter-no">Bab 1</span><br />Mengenal Lumbung</h2>
-<p class="lead">Lumbung adalah aplikasi pencatat keuangan untuk satu keluarga: suami, istri, dan anggota lain memakai satu akun yang sama.</p>
+<p class="lead">Lumbung adalah aplikasi pencatat keuangan untuk satu keluarga: suami, istri, dan anggota lain mencatat di data yang sama.</p>
 
-<h3>Satu akun, dipakai bersama</h3>
-<p>Berbeda dengan aplikasi keuangan pribadi, Lumbung dirancang agar <strong>satu keluarga memakai satu akun</strong>.
-  Suami dan istri masuk dengan email dan kata sandi yang sama, di HP masing-masing. Semua catatan langsung terlihat oleh keduanya.</p>
+<h3>Satu akun keluarga, dipakai bersama</h3>
+<p>Berbeda dengan aplikasi keuangan pribadi, Lumbung dirancang agar <strong>satu keluarga memakai satu akun keluarga</strong>.
+  Orang yang mendaftar menjadi pemiliknya, lalu bisa mengundang pasangan dan anggota lain agar masuk dengan email masing-masing (lihat <a href="#login-keluarga">Login keluarga</a>). Semua catatan langsung terlihat oleh semuanya.</p>
 <p>Agar tetap jelas siapa mencatat apa, setiap anggota punya <strong>profil</strong> sendiri (misalnya <em>Suami</em> dan <em>Istri</em>).
   Setiap transaksi menyimpan keterangan <strong>"Dicatat oleh"</strong>.</p>
 
@@ -321,8 +321,17 @@
 </ol>
 <div class="note">
   <span class="label">Tips</span>
-  <p>Gunakan email yang bisa dibuka oleh suami maupun istri, karena tautan reset kata sandi dikirim ke email ini.</p>
+  <p>Cukup satu orang yang mendaftar. Anggota keluarga lain sebaiknya diundang agar punya login sendiri, tanpa perlu berbagi kata sandi.</p>
 </div>
+
+<h3>Bergabung lewat undangan</h3>
+<p>Jika pasangan Anda sudah memakai Lumbung, minta tautan undangan darinya.</p>
+<ol class="steps">
+  <li>Buka tautan undangan (diawali <em>…/gabung?kode=</em>).</li>
+  <li>Masuk, atau tekan <span class="ui">Daftar</span> bila belum punya akun, dengan email Anda sendiri. Setelah konfirmasi email, buka Lumbung lagi; halaman undangan muncul kembali.</li>
+  <li>Periksa nama profil keluarga yang ditampilkan, lalu tekan <span class="ui">Gabung</span>.</li>
+</ol>
+<p>Punya kodenya saja? Buka <span class="ui">Pengaturan</span> → <span class="ui">Login keluarga</span> → <span class="ui">Punya kode undangan?</span>, lalu ketik kodenya.</p>
 
 <h3>Masuk dan keluar</h3>
 <p>Tekan <span class="ui">Masuk</span>, isi email dan kata sandi. Untuk keluar, buka menu profil (foto bulat di kanan atas) lalu pilih <span class="ui">Keluar</span>, atau tekan tombol <span class="ui">Keluar</span> di halaman Pengaturan.</p>
@@ -330,12 +339,12 @@
 <h3>Lupa kata sandi</h3>
 <ol class="steps">
   <li>Di halaman masuk, tekan <span class="ui">Lupa kata sandi?</span>.</li>
-  <li>Masukkan email akun keluarga, lalu tekan <span class="ui">Kirim tautan</span>.</li>
+  <li>Masukkan email yang Anda pakai untuk masuk, lalu tekan <span class="ui">Kirim tautan</span>.</li>
   <li>Buka email dari Lumbung, klik tautannya, lalu buat kata sandi baru.</li>
 </ol>
 
 <h3>Memilih profil di HP Anda</h3>
-<p>Setelah masuk pertama kali di sebuah HP, Lumbung menanyakan <strong>"Siapa yang memakai perangkat ini?"</strong>. Pilih nama Anda agar kolom "Dicatat oleh" terisi otomatis. Pilihan ini hanya tersimpan di HP tersebut; pasangan Anda melakukan hal yang sama di HP-nya.</p>
+<p>Login yang sudah diikat ke profil (lihat <a href="#login-keluarga">Login keluarga</a>) selalu mencatat atas nama profil itu, dan langkah ini tidak muncul. Bila satu login masih dipakai bersama, setelah masuk pertama kali di sebuah HP, Lumbung menanyakan <strong>"Siapa yang memakai perangkat ini?"</strong>. Pilih nama Anda agar kolom "Dicatat oleh" terisi otomatis. Pilihan ini hanya tersimpan di HP tersebut; pasangan Anda melakukan hal yang sama di HP-nya.</p>
 <p>Untuk menggantinya nanti:</p>
 <ol class="steps">
   <li>Tekan foto profil di kanan atas.</li>
@@ -411,6 +420,14 @@
   <span class="label">Cukup dicatat sekali</span>
   <p>Gaji Rp 3.000.000 masuk ke rekening? Catat <strong>satu</strong> transaksi: jenis <span class="income">Pemasukan</span>, kategori <em>Gaji</em>, dompet <em>Rekening BRI</em>.
     Saldo rekening langsung bertambah — tidak perlu mencatat transfer atau mengubah saldo dompet.</p>
+</div>
+
+<h3>Mencatat tanpa sinyal</h3>
+<p>Transaksi baru tetap bisa dicatat saat sinyal hilang. Tekan <span class="ui">Simpan</span> seperti biasa; muncul pesan <em>Tersimpan di perangkat. Dikirim otomatis saat online.</em> Di bawah judul halaman tampil jumlah transaksi yang menunggu.</p>
+<p>Begitu HP kembali online, Lumbung mengirimnya sendiri. Sebelum terkirim, transaksi itu belum masuk ke saldo, laporan, maupun HP anggota lain. Tekan tulisan <span class="ui">menunggu</span> atau <span class="ui">Lihat</span> di banner untuk melihat daftarnya, mengirim sekarang, atau menghapusnya.</p>
+<div class="note warn">
+  <span class="label">Perlu diketahui</span>
+  <p>Saat offline hanya bisa <strong>menambah</strong> transaksi. Mengubah, menghapus, dan mencatat tagihan, tabungan, atau utang tetap butuh internet. Jangan keluar dari akun selama masih ada transaksi yang menunggu, karena transaksi itu baru terkirim setelah Anda masuk lagi di HP yang sama.</p>
 </div>
 
 <h3>Contoh satu bulan</h3>
@@ -630,6 +647,9 @@
 
 <p>Untuk menghentikan sementara, buka tagihan dan matikan sakelar <span class="ui">Aktif</span>.</p>
 
+<h3>Notifikasi pengingat</h3>
+<p>Nyalakan <span class="ui">Pengaturan</span> → <span class="ui">Pengingat tagihan</span> agar HP memberi notifikasi setiap pagi sekitar pukul 07.00 WIB bila ada tagihan yang jatuh tempo hari ini, besok, atau sudah terlewat. Contoh: <em>Listrik jatuh tempo besok</em>. Ketuk notifikasinya untuk langsung membuka Tagihan rutin. Tagihan berjenis pemasukan (misal gaji) tidak diingatkan.</p>
+
 <!-- ====================================================================== -->
 <h2 class="chapter" id="utang"><span class="chapter-no">Bab 11</span><br />Utang-piutang</h2>
 <p class="lead">Jangan sampai lupa siapa meminjam berapa, dan berapa yang sudah dibayar.</p>
@@ -697,7 +717,7 @@
   <p><strong>Istri</strong> mengubah pengeluaran<br />
     <span class="muted">Rp 25.000 · Makan &amp; Minum · 11 Des 2026<br />Nominal: Rp 20.000 → Rp 25.000</span></p>
 </div>
-<p>Nama yang tampil adalah profil yang sedang dipakai di perangkat saat perubahan dibuat. Karena itu, pastikan profil di HP masing-masing sudah benar (lihat <a href="#mulai">Memilih profil di HP Anda</a>).</p>
+<p>Bila setiap anggota punya login sendiri yang diikat ke profilnya, nama yang tampil selalu sesuai orang yang benar-benar mengubah (lihat <a href="#login-keluarga">Login keluarga</a>). Bila satu login masih dipakai bersama, nama yang tampil adalah profil yang dipilih di perangkat saat itu, jadi pastikan profil di HP masing-masing sudah benar (lihat <a href="#mulai">Memilih profil di HP Anda</a>).</p>
 <p class="muted">Log hanya bisa dibaca, tidak bisa diubah atau dihapus. Perubahan sebelum fitur ini ada tidak tercatat.</p>
 
 <!-- ====================================================================== -->
@@ -707,6 +727,24 @@
 <h3>Anggota keluarga</h3>
 <p>Tambah, ubah nama, atau ganti warna profil. Tekan <span class="ui">Pakai di sini</span> untuk menjadikan profil tersebut pemakai perangkat ini.
   Profil bisa dihapus selama masih ada profil lain; transaksi yang pernah dicatatnya tetap tersimpan.</p>
+
+<h3 id="login-keluarga">Login keluarga</h3>
+<p>Setiap anggota bisa masuk dengan email dan kata sandinya sendiri ke catatan keluarga yang sama. Kata sandi tidak perlu dibagikan, dan akses seseorang bisa dicabut kapan saja.</p>
+<p><strong>Mengundang anggota</strong> (hanya pemilik akun keluarga):</p>
+<ol class="steps">
+  <li>Di bagian <strong>Login keluarga</strong>, tekan <span class="ui">Undang anggota</span>.</li>
+  <li>Pilih profil yang akan dipakainya untuk mencatat, misalnya <em>Istri</em>, lalu tekan <span class="ui">Buat tautan undangan</span>.</li>
+  <li>Tekan <span class="ui">Bagikan</span> (misal ke WhatsApp) atau <span class="ui">Salin tautan</span>. Tautan berlaku 7 hari dan hanya untuk satu orang.</li>
+</ol>
+<p>Daftar login menampilkan siapa saja yang bisa masuk beserta profilnya. Pemilik bisa menekan <span class="ui">Keluarkan</span> untuk mencabut akses; catatan yang sudah dibuat orang itu tetap ada. Anggota bisa keluar sendiri lewat <span class="ui">Keluar dari keluarga ini</span>.</p>
+<p><strong>Profil untuk login Anda</strong> menentukan nama di kolom "Dicatat oleh" dan log aktivitas. Pilih <em>Pilih per perangkat</em> bila satu login masih dipakai beberapa orang.</p>
+<div class="note">
+  <span class="label">Perlu diketahui</span>
+  <p>Saat bergabung, catatan di akun Anda sendiri tidak dihapus, hanya tidak terlihat selama Anda bergabung. Memulihkan cadangan hanya bisa dilakukan oleh pemilik akun keluarga.</p>
+</div>
+
+<h3>Pengingat tagihan</h3>
+<p>Nyalakan sakelar <span class="ui">Ingatkan saya di perangkat ini</span> lalu izinkan notifikasi saat browser bertanya. Pengingat diatur per HP; nyalakan di setiap HP yang ingin diingatkan. Di <strong>iPhone dan iPad</strong>, pasang Lumbung ke layar utama terlebih dahulu dan buka dari ikonnya (iOS 16.4 atau lebih baru). Saat Anda keluar dari akun, pengingat di HP itu ikut mati.</p>
 
 <h3>Periode bulanan</h3>
 <p>Pilih tanggal mulai periode (1–28). Jika gaji diterima tanggal 25, pilih <strong>tanggal 25</strong> — ringkasan dan anggaran akan dihitung dari tanggal 25 sampai tanggal 24 bulan berikutnya.</p>
@@ -742,7 +780,7 @@
 <p class="lead">Jawaban untuk pertanyaan yang paling sering muncul.</p>
 
 <h4>Apakah suami dan istri bisa mencatat bersamaan dari HP berbeda?</h4>
-<p>Bisa. Masuk dengan akun yang sama di kedua HP. Catatan dari satu HP langsung terlihat di HP lainnya setelah halaman dimuat ulang.</p>
+<p>Bisa. Undang pasangan lewat <a href="#login-keluarga">Login keluarga</a> agar masuk dengan email sendiri, atau masuk dengan akun yang sama di kedua HP. Catatan dari satu HP langsung terlihat di HP lainnya setelah halaman dimuat ulang.</p>
 
 <h4>Mengapa transfer tidak masuk ke pemasukan atau pengeluaran?</h4>
 <p>Karena uangnya hanya berpindah tempat di dalam keluarga — total kekayaan keluarga tidak berubah. Yang berubah hanya saldo kedua dompet.</p>
@@ -757,16 +795,22 @@
 <p>Itu memang disengaja. Tekan <span class="ui">Catat</span> pada tagihan setelah benar-benar dibayar.</p>
 
 <h4>Apakah Lumbung bisa dipakai tanpa internet?</h4>
-<p>Aplikasi tetap bisa dibuka saat sinyal hilang, dan akan muncul tanda <em>Anda sedang offline</em>. Namun mencatat dan melihat data terbaru membutuhkan internet, karena catatan keluarga disimpan di server agar sama di semua HP.</p>
+<p>Sebagian. Aplikasi tetap bisa dibuka dan transaksi baru tetap bisa dicatat; transaksi itu dikirim otomatis saat online (lihat <a href="#transaksi">Mencatat tanpa sinyal</a>). Melihat data terbaru, mengubah, dan menghapus membutuhkan internet, karena catatan keluarga disimpan di server agar sama di semua HP.</p>
 
 <h4>Apakah data keluarga saya aman?</h4>
-<p>Setiap akun keluarga terpisah: data Anda hanya bisa dibaca oleh orang yang masuk dengan akun keluarga Anda. Jaga kerahasiaan kata sandi dan jangan membagikannya di luar keluarga.</p>
+<p>Setiap akun keluarga terpisah: data Anda hanya bisa dibaca oleh login yang tercantum di <a href="#login-keluarga">Login keluarga</a>. Jaga kerahasiaan kata sandi, dan keluarkan login yang tidak lagi perlu akses.</p>
 
 <h4>Di log aktivitas tertulis "Tanpa profil". Mengapa?</h4>
 <p>Perubahan itu dibuat dari perangkat yang belum memilih profil. Pilih profil Anda lewat menu profil di kanan atas atau di Pengaturan, agar perubahan berikutnya tercatat atas nama Anda.</p>
 
+<h4>Notifikasi pengingat tagihan tidak muncul.</h4>
+<p>Pastikan sakelar <span class="ui">Pengingat tagihan</span> di Pengaturan menyala di HP tersebut dan notifikasi untuk Lumbung (atau browser) diizinkan di pengaturan HP. Mode hemat baterai atau <em>Jangan Ganggu</em> bisa menunda notifikasi. Di iPhone, Lumbung harus dibuka dari ikon di layar utama.</p>
+
+<h4>Tautan undangan bilang "Kode undangan tidak berlaku".</h4>
+<p>Kode hanya bisa dipakai sekali dan berlaku 7 hari. Minta pemilik akun keluarga membuat undangan baru.</p>
+
 <h4>Lupa kata sandi dan tidak bisa membuka email.</h4>
-<p>Tautan reset hanya dikirim ke email akun keluarga. Pastikan email tersebut masih bisa diakses, atau hubungi pengelola Lumbung.</p>
+<p>Tautan reset hanya dikirim ke email login Anda. Pastikan email tersebut masih bisa diakses, atau hubungi pengelola Lumbung.</p>
 
 <div class="note" style="margin-top: 10mm">
   <span class="label">Selamat mencatat!</span>

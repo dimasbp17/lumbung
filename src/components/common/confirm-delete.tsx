@@ -17,6 +17,7 @@ interface ConfirmDeleteProps {
   onConfirm: () => void
   pending?: boolean
   actionLabel?: string
+  pendingLabel?: string
 }
 
 export function ConfirmDelete({
@@ -27,6 +28,7 @@ export function ConfirmDelete({
   onConfirm,
   pending,
   actionLabel = "Ya, hapus",
+  pendingLabel = "Menghapus…",
 }: ConfirmDeleteProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -42,7 +44,7 @@ export function ConfirmDelete({
             disabled={pending}
             onClick={onConfirm}
           >
-            {pending ? "Menghapus…" : actionLabel}
+            {pending ? pendingLabel : actionLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

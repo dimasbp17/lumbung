@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useCategories } from "@/hooks/use-categories"
+import { useHousehold } from "@/hooks/use-household"
 import { useLastMember, useMembers } from "@/hooks/use-members"
 import { useDeleteTransaction, useSaveTransaction } from "@/hooks/use-transactions"
 import { lastWalletId, rememberWallet, useWallets } from "@/hooks/use-wallets"
 import { errorMessage } from "@/lib/error"
+import { addToOutbox, isNetworkError } from "@/lib/outbox"
 import { todayWib } from "@/lib/format"
 import { deleteReceipt, noReceiptChange, uploadReceipt, type ReceiptChange } from "@/lib/receipt"
 import { useAuth } from "@/providers/auth-context"
@@ -57,6 +59,7 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   const { data: members = [] } = useMembers()
   const { memberId: lastMemberId, setLastMember } = useLastMember()
   const { session } = useAuth()
+  const { data: household } = useHousehold()
   const save = useSaveTransaction()
   const remove = useDeleteTransaction()
   const [receipt, setReceipt] = useState<ReceiptChange>(noReceiptChange)
@@ -76,6 +79,9 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   )
   const [errors, setErrors] = useState<FormErrors>({})
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Chosen up front so a save that is retried (or sent later from the outbox)
+  // is still the same transaction.
+  const [newId] = useState(() => crypto.randomUUID())
 
   // A field's error message disappears as soon as that field changes.
   const clearingErrors =
@@ -137,34 +143,63 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const values = {
+      type,
+      amount,
+      date,
+      category_id: type === "transfer" ? null : categoryId,
+      wallet_id: walletId!,
+      to_wallet_id: type === "transfer" ? toWalletId : null,
+      note: note.trim() || null,
+      recorded_by: recorder,
+    }
+    const afterSave = (message: string) => {
+      if (recorder) setLastMember(recorder)
+      if (type !== "transfer") rememberWallet(walletId!)
+      toast.success(message)
+      onDone()
+    }
+    // Without a connection a new transaction waits on the device (lib/outbox.ts).
+    const queue = async () => {
+      if (!session) return false
+      try {
+        await addToOutbox({ id: newId, userId: session.user.id, values, receipt: receipt.file })
+        afterSave("Tersimpan di perangkat. Dikirim otomatis saat online.")
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    if (!transaction && !navigator.onLine) {
+      if (!(await queue())) toast.error("Tidak bisa menyimpan di perangkat ini. Coba lagi saat online.")
+      return
+    }
+    if (transaction && !navigator.onLine) {
+      toast.error("Mengubah transaksi perlu koneksi internet.")
+      return
+    }
+
     const storedPath = transaction?.receipt_path ?? null
     let receiptPath = receipt.removed ? null : storedPath
     let uploadedPath: string | null = null
     try {
       if (receipt.file && session) {
         setUploading(true)
-        uploadedPath = await uploadReceipt(session.user.id, receipt.file)
+        uploadedPath = await uploadReceipt(household?.householdId ?? session.user.id, receipt.file)
         receiptPath = uploadedPath
       }
-      await save.mutateAsync({
-        id: transaction?.id,
-        type,
-        amount,
-        date,
-        category_id: type === "transfer" ? null : categoryId,
-        wallet_id: walletId!,
-        to_wallet_id: type === "transfer" ? toWalletId : null,
-        note: note.trim() || null,
-        recorded_by: recorder,
-        receipt_path: receiptPath,
-      })
+      await save.mutateAsync({ id: transaction?.id, newId, ...values, receipt_path: receiptPath })
       // The old photo is only removed once the transaction no longer points to it.
       if (storedPath && storedPath !== receiptPath) void deleteReceipt(storedPath)
-      if (recorder) setLastMember(recorder)
-      if (type !== "transfer") rememberWallet(walletId!)
-      toast.success(transaction ? "Transaksi diperbarui" : "Transaksi dicatat")
-      onDone()
+      afterSave(transaction ? "Transaksi diperbarui" : "Transaksi dicatat")
     } catch (err) {
+      // The connection dropped while saving a new one: keep it on the device.
+      // Same id, so if the insert did arrive, sending it again changes nothing.
+      if (!transaction && isNetworkError(err) && (await queue())) {
+        if (uploadedPath) void deleteReceipt(uploadedPath)
+        return
+      }
       // The transaction was not saved, so the photo just uploaded belongs to nothing.
       if (uploadedPath) void deleteReceipt(uploadedPath)
       toast.error(errorMessage(err))

@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router"
+import { useEffect } from "react"
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router"
 import { Plus } from "lucide-react"
 
 import { Logo } from "@/components/layout/logo"
@@ -8,6 +9,7 @@ import { OfflineBanner } from "@/components/pwa/offline-banner"
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
 import { dockNav, mainNav, morePaths, planningNav, reportNav, settingsNav, type NavItem } from "@/lib/navigation"
+import { takePendingInvite } from "@/lib/invite"
 import { cn } from "@/lib/utils"
 import { useTransactionForm } from "@/providers/transaction-form-context"
 
@@ -65,6 +67,12 @@ function SidebarLink({ item }: { item: NavItem }) {
 export function AppLayout() {
   const { openForm } = useTransactionForm()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  // Back to an invite link that was opened before signing in.
+  useEffect(() => {
+    const code = takePendingInvite()
+    if (code && window.location.pathname !== "/gabung") navigate(`/gabung?kode=${encodeURIComponent(code)}`)
+  }, [navigate])
   // Load lookup data early so the form & transaction lists are ready right away.
   useLookups()
 

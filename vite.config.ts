@@ -52,6 +52,8 @@ export default defineConfig({
           '**/{jspdf,html2canvas,purify,index.es}*.js',
         ],
         cleanupOutdatedCaches: true,
+        // Push notifications for bill reminders.
+        importScripts: ['/push-sw.js'],
         runtimeCaching: [
           {
             // The user guide PDF is large and rarely used: cache it after the first download.

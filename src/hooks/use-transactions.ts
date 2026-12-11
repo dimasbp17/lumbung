@@ -85,11 +85,13 @@ function useInvalidateTransactions() {
 export function useSaveTransaction() {
   const invalidate = useInvalidateTransactions()
   return useMutation({
-    mutationFn: async ({ id, ...values }: NewTransaction & { id?: string }) => {
+    /** `newId`: id for a new transaction, so a retried insert can't create a copy. */
+    mutationFn: async ({ id, newId, ...values }: NewTransaction & { id?: string; newId?: string }) => {
       const { error } = id
         ? await supabase.from("transactions").update(values).eq("id", id)
-        : await supabase.from("transactions").insert(values)
-      if (error) throw error
+        : await supabase.from("transactions").insert({ id: newId ?? crypto.randomUUID(), ...values })
+      // 23505 on our own id: an earlier attempt already arrived.
+      if (error && !(newId && error.code === "23505")) throw error
     },
     onSuccess: invalidate,
   })

@@ -11,6 +11,7 @@ import { BudgetsPage } from "@/pages/budgets"
 import { CategoriesPage } from "@/pages/categories"
 import { DebtsPage } from "@/pages/debts"
 import { HomePage } from "@/pages/home"
+import { JoinPage } from "@/pages/join"
 import { LandingPage } from "@/pages/landing"
 import { LogoAnimationPage } from "@/pages/logo-animation"
 import { MorePage } from "@/pages/more"
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="utang" element={<DebtsPage />} />
           <Route path="laporan" element={<ReportsPage />} />
           <Route path="aktivitas" element={<ActivityPage />} />
+          <Route path="gabung" element={<JoinPage />} />
           <Route path="lainnya" element={<MorePage />} />
           <Route path="pengaturan" element={<SettingsPage />} />
           <Route path="pengaturan/kategori" element={<CategoriesPage />} />

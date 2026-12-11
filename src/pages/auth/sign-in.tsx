@@ -34,7 +34,7 @@ export function SignInPage() {
   return (
     <AuthLayout
       title="Masuk"
-      description="Gunakan akun keluarga yang sama untuk suami dan istri."
+      description="Diundang anggota keluarga? Masuk atau daftar dengan email Anda sendiri."
       footer={
         <>
           Belum punya akun?{" "}

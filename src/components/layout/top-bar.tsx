@@ -37,6 +37,7 @@ const pages: Record<string, PageMeta> = {
   "/utang": { title: "Utang-piutang", back: backToMore },
   "/laporan": { title: "Laporan", back: backToMore },
   "/aktivitas": { title: "Log aktivitas", back: backToMore },
+  "/gabung": { title: "Gabung keluarga" },
   "/lainnya": { title: "Lainnya" },
   "/pengaturan": { title: "Pengaturan", back: backToMore },
   "/pengaturan/kategori": {
@@ -49,7 +50,7 @@ function ProfileMenu() {
   const navigate = useNavigate()
   const { session, signOut } = useAuth()
   const { data: members = [] } = useMembers()
-  const { memberId, setLastMember } = useLastMember()
+  const { memberId, isLinked, setLastMember } = useLastMember()
   const member = members.find((m) => m.id === memberId)
 
   return (
@@ -81,7 +82,7 @@ function ProfileMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
 
-        {members.length > 1 && (
+        {members.length > 1 && !isLinked && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>

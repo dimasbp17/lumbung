@@ -57,7 +57,7 @@ export function SignUpPage() {
   return (
     <AuthLayout
       title="Daftar akun keluarga"
-      description="Satu akun untuk satu keluarga. Profil Suami dan Istri dibuat otomatis."
+      description="Profil Suami dan Istri dibuat otomatis. Setelah itu, anggota keluarga lain bisa diundang dengan login sendiri."
       footer={
         <>
           Sudah punya akun?{" "}
