@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 
-import { SignedAmount } from "@/components/transactions/transaction-amount"
+import { DayTotal } from "@/components/transactions/transaction-amount"
 import { TransactionCard } from "@/components/transactions/transaction-card"
 import type { Lookups } from "@/hooks/use-lookups"
 import { summarizeTransactions } from "@/hooks/use-transactions"
@@ -28,12 +28,12 @@ export function TransactionList({ transactions, lookups, onSelect }: Transaction
   return (
     <div className="space-y-5">
       {groups.map(([date, items]) => {
-        const { net } = summarizeTransactions(items)
+        const { income, expense } = summarizeTransactions(items)
         return (
           <section key={date}>
             <header className="mb-2 flex items-center justify-between gap-2 px-1">
               <h3 className="text-sm font-semibold text-muted-foreground">{relativeDateLabel(date)}</h3>
-              <SignedAmount value={net} className="text-sm" />
+              <DayTotal income={income} expense={expense} className="text-sm" />
             </header>
             <div className="surface space-y-0.5 p-2">
               {items.map((t) => (

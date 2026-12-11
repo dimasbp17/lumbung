@@ -6,7 +6,7 @@ import {
   groupByDayAndCategory,
   type CategoryGroup,
 } from "@/components/transactions/category-group-values"
-import { SignedAmount, TransactionAmount } from "@/components/transactions/transaction-amount"
+import { DayTotal, TransactionAmount } from "@/components/transactions/transaction-amount"
 import type { Lookups } from "@/hooks/use-lookups"
 import { summarizeTransactions } from "@/hooks/use-transactions"
 import { relativeDateLabel } from "@/lib/format"
@@ -28,7 +28,7 @@ export function CategoryGroupList({ transactions, lookups, onSelect }: CategoryG
         <section key={day.date}>
           <header className="mb-2 flex items-center justify-between gap-2 px-1">
             <h3 className="text-sm font-semibold text-muted-foreground">{relativeDateLabel(day.date)}</h3>
-            <SignedAmount value={summarizeTransactions(day.transactions).net} className="text-sm" />
+            <DayTotal {...summarizeTransactions(day.transactions)} className="text-sm" />
           </header>
           <div className="surface space-y-0.5 p-2">
             {day.groups.map((g) => (
