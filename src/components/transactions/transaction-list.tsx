@@ -32,8 +32,8 @@ export function TransactionList({ transactions, lookups, onSelect }: Transaction
         return (
           <section key={date}>
             <header className="mb-2 flex items-center justify-between gap-2 px-1">
-              <h3 className="text-sm font-semibold text-muted-foreground">{relativeDateLabel(date)}</h3>
-              <DayTotal income={income} expense={expense} className="text-sm" />
+              <h3 className="min-w-0 truncate text-sm font-semibold text-muted-foreground">{relativeDateLabel(date)}</h3>
+              <DayTotal income={income} expense={expense} className="shrink-0 text-sm" />
             </header>
             <div className="surface space-y-0.5 p-2">
               {items.map((t) => (

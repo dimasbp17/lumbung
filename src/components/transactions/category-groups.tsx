@@ -27,8 +27,8 @@ export function CategoryGroupList({ transactions, lookups, onSelect }: CategoryG
       {days.map((day) => (
         <section key={day.date}>
           <header className="mb-2 flex items-center justify-between gap-2 px-1">
-            <h3 className="text-sm font-semibold text-muted-foreground">{relativeDateLabel(day.date)}</h3>
-            <DayTotal {...summarizeTransactions(day.transactions)} className="text-sm" />
+            <h3 className="min-w-0 truncate text-sm font-semibold text-muted-foreground">{relativeDateLabel(day.date)}</h3>
+            <DayTotal {...summarizeTransactions(day.transactions)} className="shrink-0 text-sm" />
           </header>
           <div className="surface space-y-0.5 p-2">
             {day.groups.map((g) => (
