@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 import { ChevronRight } from "lucide-react"
 
-import { planningNav, settingsNav, type NavItem } from "@/lib/navigation"
+import { planningNav, reportNav, settingsNav, type NavItem } from "@/lib/navigation"
 
 function MenuTile({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -32,6 +32,14 @@ export function MorePage() {
         <h2 className="px-1 text-sm font-semibold text-muted-foreground">Perencanaan</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {planningNav.map((item) => (
+            <MenuTile key={item.to} item={item} />
+          ))}
+        </div>
+      </section>
+      <section className="space-y-2">
+        <h2 className="px-1 text-sm font-semibold text-muted-foreground">Laporan</h2>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {reportNav.map((item) => (
             <MenuTile key={item.to} item={item} />
           ))}
         </div>

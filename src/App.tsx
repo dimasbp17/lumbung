@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from "@/pages/auth/forgot-password"
 import { ResetPasswordPage } from "@/pages/auth/reset-password"
 import { SignInPage } from "@/pages/auth/sign-in"
 import { SignUpPage } from "@/pages/auth/sign-up"
+import { ActivityPage } from "@/pages/activity"
 import { BudgetsPage } from "@/pages/budgets"
 import { CategoriesPage } from "@/pages/categories"
 import { DebtsPage } from "@/pages/debts"
@@ -15,6 +16,7 @@ import { LogoAnimationPage } from "@/pages/logo-animation"
 import { MorePage } from "@/pages/more"
 import { NotFoundPage } from "@/pages/not-found"
 import { RecurringPage } from "@/pages/recurring"
+import { ReportsPage } from "@/pages/reports"
 import { SavingsPage } from "@/pages/savings"
 import { SettingsPage } from "@/pages/settings"
 import { TransactionsPage } from "@/pages/transactions"
@@ -50,6 +52,8 @@ export default function App() {
           <Route path="tabungan" element={<SavingsPage />} />
           <Route path="tagihan" element={<RecurringPage />} />
           <Route path="utang" element={<DebtsPage />} />
+          <Route path="laporan" element={<ReportsPage />} />
+          <Route path="aktivitas" element={<ActivityPage />} />
           <Route path="lainnya" element={<MorePage />} />
           <Route path="pengaturan" element={<SettingsPage />} />
           <Route path="pengaturan/kategori" element={<CategoriesPage />} />

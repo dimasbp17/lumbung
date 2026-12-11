@@ -51,11 +51,12 @@ const planning: Feature[] = [
   },
 ]
 
-const comingSoon = [
-  { title: "Laporan & ekspor", description: "Laporan bulanan dan tahunan, ekspor Excel dan PDF." },
-  { title: "Cadangan data", description: "Backup dan pulihkan seluruh catatan keluarga." },
+const extras = [
+  { title: "Laporan & ekspor", description: "Laporan bulanan dan tahunan, ekspor ke PDF, Excel, atau CSV." },
   { title: "Foto struk", description: "Lampirkan foto struk belanja pada transaksi." },
-  { title: "Kunci PIN", description: "Amankan aplikasi di HP dengan PIN." },
+  { title: "Log aktivitas", description: "Lihat siapa menambah, mengubah, atau menghapus catatan." },
+  { title: "Kunci PIN", description: "Kunci aplikasi di HP dengan PIN 6 angka." },
+  { title: "Cadangan data", description: "Unduh semua catatan ke satu file dan pulihkan kapan saja." },
 ]
 
 /** The expense categories every new account starts with (see setup_new_account in the initial migration). */
@@ -396,7 +397,7 @@ export function LandingPage() {
           </ul>
         </section>
 
-        {/* Guide download and the roadmap, side by side */}
+        {/* Guide download and the smaller features, side by side */}
         <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-20 md:grid-cols-2 md:px-6">
           <div className="flex flex-col items-start gap-4 rounded-[1.75rem] bg-lime p-7 text-lime-foreground">
             <h2 className="text-2xl font-extrabold">Buku panduan</h2>
@@ -412,9 +413,9 @@ export function LandingPage() {
           </div>
 
           <div className="space-y-4 md:py-7">
-            <h2 className="text-2xl font-extrabold">Sedang disiapkan</h2>
+            <h2 className="text-2xl font-extrabold">Juga tersedia</h2>
             <dl className="space-y-3 text-sm">
-              {comingSoon.map((item) => (
+              {extras.map((item) => (
                 <div key={item.title}>
                   <dt className="font-semibold">{item.title}</dt>
                   <dd className="text-muted-foreground">{item.description}</dd>

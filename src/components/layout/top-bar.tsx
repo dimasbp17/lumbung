@@ -35,6 +35,8 @@ const pages: Record<string, PageMeta> = {
   "/tabungan": { title: "Tujuan tabungan", back: backToMore },
   "/tagihan": { title: "Tagihan rutin", back: backToMore },
   "/utang": { title: "Utang-piutang", back: backToMore },
+  "/laporan": { title: "Laporan", back: backToMore },
+  "/aktivitas": { title: "Log aktivitas", back: backToMore },
   "/lainnya": { title: "Lainnya" },
   "/pengaturan": { title: "Pengaturan", back: backToMore },
   "/pengaturan/kategori": {

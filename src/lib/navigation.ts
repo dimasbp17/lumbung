@@ -1,5 +1,7 @@
 import {
   ArrowLeftRight,
+  ChartColumn,
+  History,
   HandCoins,
   House,
   LayoutGrid,
@@ -35,6 +37,12 @@ export const planningNav: NavItem[] = [
   { to: "/utang", label: "Utang-piutang", icon: HandCoins, description: "Pinjaman dan cicilannya" },
 ]
 
+/** Looking back: reports and the change history (phase 3). */
+export const reportNav: NavItem[] = [
+  { to: "/laporan", label: "Laporan", icon: ChartColumn, description: "Bulanan, tahunan, dan ekspor" },
+  { to: "/aktivitas", label: "Log aktivitas", icon: History, description: "Siapa mengubah apa, dan kapan" },
+]
+
 export const settingsNav: NavItem[] = [
   { to: "/pengaturan", label: "Pengaturan", icon: Settings, description: "Profil, periode, tampilan" },
   { to: "/pengaturan/kategori", label: "Kategori", icon: Tags, description: "Atur kategori transaksi" },
@@ -49,4 +57,9 @@ export const dockNav: NavItem[] = [
 ]
 
 /** Paths reached through the "Lainnya" page, so its dock tab stays highlighted there. */
-export const morePaths = ["/lainnya", ...planningNav.map((n) => n.to), "/pengaturan"]
+export const morePaths = [
+  "/lainnya",
+  ...planningNav.map((n) => n.to),
+  ...reportNav.map((n) => n.to),
+  "/pengaturan",
+]

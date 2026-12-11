@@ -45,7 +45,12 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/downloads\//],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Only the Latin font subset is needed for Indonesian text.
-        globIgnores: ['**/inter-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
+        globIgnores: [
+          '**/inter-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
+          // The PDF library and its helpers (~650 kB) are only loaded when exporting,
+          // which needs a connection for the data anyway.
+          '**/{jspdf,html2canvas,purify,index.es}*.js',
+        ],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

@@ -66,6 +66,8 @@ export interface Transaction {
   to_wallet_id: string | null
   note: string | null
   recorded_by: string | null
+  /** Path of the receipt photo in the "receipts" storage bucket */
+  receipt_path: string | null
   created_at: string
 }
 
@@ -155,5 +157,26 @@ export interface DebtPayment {
   date: string
   wallet_id: string | null
   note: string | null
+  created_at: string
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3
+// ---------------------------------------------------------------------------
+
+export type ActivityAction = "insert" | "update" | "delete" | "restore"
+
+/** One change, written by a database trigger. Row data excludes user_id and timestamps. */
+export interface ActivityEntry {
+  id: string
+  member_id: string | null
+  /** Member name at the time of the change */
+  member_name: string | null
+  action: ActivityAction
+  /** Table name of the changed row, or "backup" for a restore */
+  entity: string
+  entity_id: string | null
+  old_data: Record<string, unknown> | null
+  new_data: Record<string, unknown> | null
   created_at: string
 }

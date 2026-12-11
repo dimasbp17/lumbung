@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from "lucide-react"
+import { ArrowLeftRight, Paperclip } from "lucide-react"
 
 import { IconBadge } from "@/components/common/icon-badge"
 import { MemberAvatar } from "@/components/common/member-avatar"
@@ -49,7 +49,12 @@ export function TransactionCard({
         <IconBadge icon={category?.icon} color={category?.color ?? "#64748b"} shape="square" />
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{title}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="truncate font-semibold">{title}</span>
+          {t.receipt_path && (
+            <Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-label="Ada foto struk" />
+          )}
+        </span>
         <span className="block truncate text-sm text-muted-foreground">{details}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">

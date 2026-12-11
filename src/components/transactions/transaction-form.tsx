@@ -7,6 +7,7 @@ import { ConfirmDelete } from "@/components/common/confirm-delete"
 import { Field } from "@/components/common/field"
 import { CategoryPicker } from "@/components/transactions/category-picker"
 import { MemberPicker } from "@/components/transactions/member-picker"
+import { ReceiptField } from "@/components/transactions/receipt-field"
 import { WalletPicker } from "@/components/transactions/wallet-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,6 +18,8 @@ import { useDeleteTransaction, useSaveTransaction } from "@/hooks/use-transactio
 import { lastWalletId, rememberWallet, useWallets } from "@/hooks/use-wallets"
 import { errorMessage } from "@/lib/error"
 import { todayWib } from "@/lib/format"
+import { deleteReceipt, noReceiptChange, uploadReceipt, type ReceiptChange } from "@/lib/receipt"
+import { useAuth } from "@/providers/auth-context"
 import { cn } from "@/lib/utils"
 import type { Transaction, TransactionType } from "@/types"
 
@@ -53,8 +56,11 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
   const { data: wallets = [] } = useWallets()
   const { data: members = [] } = useMembers()
   const { memberId: lastMemberId, setLastMember } = useLastMember()
+  const { session } = useAuth()
   const save = useSaveTransaction()
   const remove = useDeleteTransaction()
+  const [receipt, setReceipt] = useState<ReceiptChange>(noReceiptChange)
+  const [uploading, setUploading] = useState(false)
 
   const [type, setType] = useState<TransactionType>(
     transaction?.type ?? initialType ?? "expense"
@@ -131,7 +137,15 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
+    const storedPath = transaction?.receipt_path ?? null
+    let receiptPath = receipt.removed ? null : storedPath
+    let uploadedPath: string | null = null
     try {
+      if (receipt.file && session) {
+        setUploading(true)
+        uploadedPath = await uploadReceipt(session.user.id, receipt.file)
+        receiptPath = uploadedPath
+      }
       await save.mutateAsync({
         id: transaction?.id,
         type,
@@ -142,13 +156,20 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         to_wallet_id: type === "transfer" ? toWalletId : null,
         note: note.trim() || null,
         recorded_by: recorder,
+        receipt_path: receiptPath,
       })
+      // The old photo is only removed once the transaction no longer points to it.
+      if (storedPath && storedPath !== receiptPath) void deleteReceipt(storedPath)
       if (recorder) setLastMember(recorder)
       if (type !== "transfer") rememberWallet(walletId!)
       toast.success(transaction ? "Transaksi diperbarui" : "Transaksi dicatat")
       onDone()
     } catch (err) {
+      // The transaction was not saved, so the photo just uploaded belongs to nothing.
+      if (uploadedPath) void deleteReceipt(uploadedPath)
       toast.error(errorMessage(err))
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -156,6 +177,7 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
     if (!transaction) return
     try {
       await remove.mutateAsync(transaction.id)
+      void deleteReceipt(transaction.receipt_path)
       toast.success("Transaksi dihapus")
       setConfirmDelete(false)
       onDone()
@@ -271,6 +293,10 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         />
       </Field>
 
+      <Field label="Foto struk (opsional)">
+        <ReceiptField storedPath={transaction?.receipt_path ?? null} value={receipt} onChange={setReceipt} />
+      </Field>
+
       {members.length > 0 && (
         <Field label="Dicatat oleh">
           <MemberPicker members={members} value={recorder} onChange={setRecorder} />
@@ -293,10 +319,10 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         <Button
           type="submit"
           size="lg"
-          disabled={save.isPending}
+          disabled={save.isPending || uploading}
           className="sm:min-w-40"
         >
-          {save.isPending ? "Menyimpan…" : "Simpan"}
+          {uploading ? "Mengunggah foto…" : save.isPending ? "Menyimpan…" : "Simpan"}
         </Button>
       </div>
 
@@ -304,7 +330,11 @@ export function TransactionForm({ transaction, initialType, onDone }: Transactio
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title="Hapus transaksi ini?"
-        description="Transaksi yang dihapus tidak bisa dikembalikan. Saldo dompet akan dihitung ulang."
+        description={
+          transaction?.receipt_path
+            ? "Transaksi dan foto struknya tidak bisa dikembalikan. Saldo dompet akan dihitung ulang."
+            : "Transaksi yang dihapus tidak bisa dikembalikan. Saldo dompet akan dihitung ulang."
+        }
         onConfirm={handleDelete}
         pending={remove.isPending}
       />

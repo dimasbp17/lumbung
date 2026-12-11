@@ -81,6 +81,9 @@
     --chart-3: oklch(0.72 0.15 75);
     --chart-4: oklch(0.6 0.15 300);
     --chart-5: oklch(0.65 0.18 25);
+    /* Income vs expense in report charts; pair checked for color-vision deficiency */
+    --chart-income: #059669;
+    --chart-expense: #dc2626;
     --radius: 0.875rem;
 
     /* Deep forest surfaces (hero cards, sidebar) and the lime accent */
@@ -128,6 +131,8 @@
     --chart-3: oklch(0.8 0.14 75);
     --chart-4: oklch(0.72 0.14 300);
     --chart-5: oklch(0.72 0.17 25);
+    --chart-income: #10b981;
+    --chart-expense: #ef4444;
 
     --ink: oklch(0.205 0.035 164);
     --ink-foreground: oklch(0.97 0.012 150);

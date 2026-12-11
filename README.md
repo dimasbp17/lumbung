@@ -1,9 +1,10 @@
 # Lumbung
 
-Aplikasi pencatatan keuangan keluarga: pemasukan, pengeluaran, dompet, dan (nanti) anggaran serta tabungan.
+Aplikasi pencatatan keuangan keluarga: pemasukan, pengeluaran, dompet, anggaran, tabungan, tagihan,
+utang-piutang, dan laporan.
 Satu akun dipakai bersama oleh suami dan istri; setiap transaksi mencatat siapa yang mencatatnya.
 
-**Stack:** React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn/ui (Base UI) · TanStack Query · Supabase (Auth + PostgreSQL) · pnpm
+**Stack:** React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn/ui (Base UI) · TanStack Query · Supabase (Auth + PostgreSQL + Storage) · pnpm
 
 ---
 
@@ -25,6 +26,8 @@ Pilih salah satu:
 2. Buka **SQL Editor**, lalu jalankan **semua** file di `supabase/migrations/` satu per satu,
    **urut berdasarkan nama file** (nama diawali tanggal). Setiap ada file migrasi baru,
    jalankan file itu saja.
+   Migrasi Fase 3 (`20261211000000_phase3.sql`) juga membuat bucket Storage privat `receipts`
+   untuk foto struk beserta aturan aksesnya.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -141,9 +144,27 @@ cukup daftar akun baru.
 - Banner "Anda sedang offline"
 - Ikon dibuat dari `public/images/logo-lumbung.svg` dengan `pnpm pwa:icons`
 
-### ⏳ Fase 3 — Laporan & pelengkap (belum)
+### ✅ Fase 3 — Laporan & pelengkap (selesai)
 
-Laporan bulanan/tahunan, ekspor CSV/Excel/PDF, backup & restore, foto struk, kunci PIN, log aktivitas.
+- **Laporan** (`/laporan`): **Bulanan** (mengikuti periode bulanan) dengan perbandingan terhadap
+  periode lalu dan grafik pengeluaran per hari; **Tahunan** (12 periode yang dimulai Januari–Desember)
+  dengan grafik pemasukan & pengeluaran per bulan, tabel per bulan, dan rata-rata pengeluaran.
+  Keduanya menampilkan rincian per kategori dan per pencatat
+- **Ekspor** dari halaman Laporan: **PDF** (laporan siap cetak), **Excel** (lembar Ringkasan,
+  Per kategori, Per bulan, Transaksi), **CSV** (daftar transaksi). Dibuat di perangkat; library PDF
+  baru dimuat saat dipakai
+- **Foto struk**: lampirkan foto di form transaksi (kamera atau galeri). Foto diperkecil di perangkat
+  (sisi terpanjang 1600 px, JPEG) lalu disimpan di bucket privat `receipts`; transaksi berfoto
+  bertanda klip kertas
+- **Kunci PIN** (Pengaturan): PIN 6 angka per perangkat, diminta saat aplikasi dibuka dan setelah
+  ditinggal ≥ 1 menit. Hanya hash PBKDF2 yang disimpan. Salah 5 kali atau "Lupa PIN" → keluar dan
+  masuk lagi dengan email & kata sandi (PIN ikut terhapus)
+- **Log aktivitas** (`/aktivitas`): setiap tambah/ubah/hapus pada transaksi, dompet, kategori, profil,
+  anggaran, tabungan, tagihan, utang, dan penyesuaian saldo tercatat otomatis lewat trigger database,
+  lengkap dengan profil yang memakai perangkat saat itu dan rincian perubahannya
+- **Cadangan data** (Pengaturan): unduh semua data ke satu file JSON; **Pulihkan dari file** mengganti
+  seluruh data akun dengan isi cadangan dalam satu transaksi database (berhasil semua atau tidak
+  berubah sama sekali). Bisa dipulihkan ke akun lain. Foto struk tidak ikut di dalam file
 
 ---
 
@@ -160,6 +181,14 @@ Laporan bulanan/tahunan, ekspor CSV/Excel/PDF, backup & restore, foto struk, kun
 - **Tagihan rutin**: jadwal berikutnya dihitung dari tanggal acuan (`start_date`) agar tanggal
   akhir bulan tidak bergeser (31 Jan → 28 Feb → 31 Mar). Pencatatan memakai fungsi
   `record_recurring_transaction` sehingga transaksi dan jadwal berikutnya tersimpan bersamaan.
+- **Log aktivitas**: trigger `log_activity` (security definer) menulis ke `activity_log`. Aplikasi
+  mengirim profil perangkat lewat header `x-lumbung-member`; trigger hanya memakainya jika profil itu
+  milik akun yang sama, dan menyalin namanya agar log tetap terbaca setelah profil diubah/dihapus.
+  Perubahan berantai (cascade, `set null`) dan pemulihan cadangan tidak dicatat per baris.
+- **Pulihkan cadangan**: fungsi `restore_backup` (security invoker, RLS tetap berlaku) memberi id baru
+  untuk setiap baris, sehingga cadangan bisa dipulihkan ke akun lain tanpa bentrok.
+- **Laporan & ekspor** mengambil transaksi per 1.000 baris sampai habis (`fetchAllPages`), karena
+  Supabase membatasi 1.000 baris per permintaan.
 - **Validasi ganda:** di form (pesan berbahasa Indonesia) dan di database (check constraint +
   trigger yang memastikan jenis kategori cocok dengan jenis transaksi).
 - **Bahasa:** semua kode (nama file, komponen, variabel, tabel/kolom/enum database, komentar)
@@ -215,12 +244,17 @@ src/
                         status (Loading, EmptyState, ErrorMessage)
     transactions/       TransactionForm, TransactionCard, TransactionList, TransactionFilters,
                         CategoryPicker, WalletPicker, MemberPicker, TransactionAmount
+    reports/            grafik, ringkasan, dan dialog ekspor laporan
+    pin/                layar kunci, input PIN, kartu pengaturan PIN
+    settings/           kartu cadangan data
     budgets/ savings/ recurring/ debts/
     wallets/ categories/ members/ home/ period/ layout/
   hooks/                akses data per entitas (TanStack Query + Supabase)
   lib/                  supabase client, format Rupiah & tanggal, periode, ikon, pesan error,
-                        kunci localStorage
-  pages/                landing, home, transactions, budgets, savings, recurring, debts, more, wallets, settings, categories, auth/*
+                        kunci localStorage, laporan, ekspor (CSV/Excel/PDF), cadangan, PIN,
+                        foto struk, teks log aktivitas
+  pages/                landing, home, transactions, budgets, savings, recurring, debts, reports, activity,
+                        more, wallets, settings, categories, auth/*
   providers/            auth, tema, form transaksi global
   types/                tipe entitas
 ```

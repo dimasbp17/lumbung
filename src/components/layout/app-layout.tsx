@@ -7,7 +7,7 @@ import { MemberChoicePrompt } from "@/components/members/member-choice-prompt"
 import { OfflineBanner } from "@/components/pwa/offline-banner"
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
-import { dockNav, mainNav, morePaths, planningNav, settingsNav, type NavItem } from "@/lib/navigation"
+import { dockNav, mainNav, morePaths, planningNav, reportNav, settingsNav, type NavItem } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
 import { useTransactionForm } from "@/providers/transaction-form-context"
 
@@ -104,6 +104,12 @@ export function AppLayout() {
             Perencanaan
           </p>
           {planningNav.map((item) => (
+            <SidebarLink key={item.to} item={item} />
+          ))}
+          <p className="mt-4 mb-1 px-4 text-xs font-semibold tracking-wider text-sidebar-foreground/45 uppercase">
+            Laporan
+          </p>
+          {reportNav.map((item) => (
             <SidebarLink key={item.to} item={item} />
           ))}
           <div className="mt-4">
