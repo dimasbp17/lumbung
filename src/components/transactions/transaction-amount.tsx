@@ -2,7 +2,10 @@ import { formatRupiah } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { TransactionType } from "@/types"
 
-/** Amount with a +/− sign and color; transfers have no sign. */
+/**
+ * Amount with a +/− sign; transfers have no sign. Only income is colored: most
+ * rows are expenses, and a list full of red makes nothing stand out.
+ */
 export function TransactionAmount({
   type,
   amount,
@@ -18,7 +21,6 @@ export function TransactionAmount({
       className={cn(
         "font-semibold whitespace-nowrap tabular-nums",
         type === "income" && "text-emerald-600 dark:text-emerald-400",
-        type === "expense" && "text-red-600 dark:text-red-400",
         type === "transfer" && "text-muted-foreground",
         className
       )}

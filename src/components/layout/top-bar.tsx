@@ -1,6 +1,5 @@
-import { createElement } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
-import { ChevronDown, ChevronLeft, Globe, LogOut, Settings, UserPlus, type LucideIcon } from "lucide-react"
+import { ChevronDown, ChevronLeft, Globe, LogOut, Settings } from "lucide-react"
 
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Button } from "@/components/ui/button"
@@ -18,7 +17,7 @@ import {
 import { useLastMember, useMembers } from "@/hooks/use-members"
 import { useScrolled } from "@/hooks/use-scrolled"
 import { formatLongDate, todayWib } from "@/lib/format"
-import { dockNav, mainNav, planningNav, reportNav, settingsNav } from "@/lib/navigation"
+import { timeGreeting } from "@/lib/greeting"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/providers/auth-context"
 
@@ -52,12 +51,6 @@ const pages: Record<string, PageMeta> = {
     back: { to: "/pengaturan", label: "Pengaturan" },
   },
 }
-
-/** The same icon a page has in the sidebar and dock, so the header confirms where you are. */
-const pageIcons = new Map<string, LucideIcon>([
-  ...[...mainNav, ...planningNav, ...reportNav, ...settingsNav, ...dockNav].map((n) => [n.to, n.icon] as const),
-  ["/gabung", UserPlus],
-])
 
 function ProfileMenu() {
   const navigate = useNavigate()
@@ -134,27 +127,29 @@ function ProfileMenu() {
 }
 
 /**
- * Sticky bar at the top of every app page: page icon and title on the left,
- * today's date (desktop) and the profile menu on the right. It sits flat on
- * the page at the top and turns into a solid bar once content scrolls under it.
+ * Sticky bar at the top of every app page: the page title (on the home page a
+ * greeting with today's date) and the profile menu. A hairline appears once
+ * content scrolls under it.
  */
 export function TopBar() {
   const { pathname } = useLocation()
   const path = pathname.replace(/\/+$/, "") || "/"
   const page = pages[path]
-  const Icon = pageIcons.get(path)
   const scrolled = useScrolled()
+  const { data: members = [] } = useMembers()
+  const { memberId } = useLastMember()
+  const member = members.find((m) => m.id === memberId)
+  const isHome = path === "/beranda"
+  const title = isHome ? `${timeGreeting()}${member ? `, ${member.name}` : ""}` : (page?.title ?? "Lumbung")
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none",
-        scrolled
-          ? "border-foreground/8 bg-card/90 shadow-[0_10px_30px_-24px_rgb(0_0_0/0.45)] backdrop-blur-xl supports-[backdrop-filter]:bg-card/70"
-          : "border-transparent bg-transparent"
+        "sticky top-0 z-20 border-b bg-background pt-[env(safe-area-inset-top)] transition-colors",
+        scrolled ? "border-border" : "border-transparent"
       )}
     >
-      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 md:h-18 lg:px-8 xl:px-10">
+      <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 md:h-20 lg:px-8 xl:px-10">
         <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
           {page?.back && (
             <Button
@@ -167,28 +162,12 @@ export function TopBar() {
               <ChevronLeft className="size-5" />
             </Button>
           )}
-          {Icon && (
-            <span
-              aria-hidden
-              className={cn(
-                "size-9 shrink-0 items-center justify-center rounded-xl bg-ink text-lime md:size-10 dark:bg-lime dark:text-lime-foreground",
-                // The back button takes this place where it shows.
-                !page?.back ? "flex" : page.back.mobileOnly ? "hidden md:flex" : "hidden"
-              )}
-            >
-              {createElement(Icon, { className: "size-[1.15rem] md:size-5", strokeWidth: 2.2 })}
-            </span>
-          )}
-          <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">{page?.title ?? "Lumbung"}</h1>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">{title}</h1>
+            {isHome && <p className="truncate text-sm text-muted-foreground">{formatLongDate(todayWib())}</p>}
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          {/* Beranda already greets with the date. */}
-          {path !== "/beranda" && (
-            <>
-              <p className="hidden text-sm text-muted-foreground lg:block">{formatLongDate(todayWib())}</p>
-              <span aria-hidden className="hidden h-6 w-px bg-border lg:block" />
-            </>
-          )}
           <ProfileMenu />
         </div>
       </div>

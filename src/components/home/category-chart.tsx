@@ -1,41 +1,31 @@
-import { useMemo, useState } from "react"
-import { Cell, Pie, PieChart } from "recharts"
+import { useMemo } from "react"
 
 import { IconBadge } from "@/components/common/icon-badge"
+import { ProgressBar } from "@/components/common/progress-bar"
 import type { Lookups } from "@/hooks/use-lookups"
 import { formatRupiah } from "@/lib/format"
-import { cn } from "@/lib/utils"
 import type { Transaction } from "@/types"
 
-interface Slice {
+interface Row {
   id: string
   name: string
   value: number
   color: string
   icon: string
-  percent: number
+  /** 0..1 of all spending */
+  share: number
 }
 
-const MAX_SLICES = 5
-const OTHER_COLOR = "#94a3b8"
+const MAX_ROWS = 5
+const OTHER_COLOR = "#64748b"
 
 /**
- * Expense donut by category. Only the 5 largest categories get their own
- * slice; the rest are merged into "others" so colors stay distinguishable.
- * The legend shows name, amount, and percentage so identity does not depend
- * on color alone. Hovering a slice or legend row shows its details in the
- * center of the donut.
+ * Spending by category as ranked bars. Lengths on a shared baseline are easier
+ * to compare than donut slices, and every row carries its own name and amount.
+ * The 5 largest categories are listed; the rest are merged into one row.
  */
-export function CategoryChart({
-  transactions,
-  lookups,
-}: {
-  transactions: Transaction[]
-  lookups: Lookups
-}) {
-  const [activeId, setActiveId] = useState<string | null>(null)
-
-  const { slices, total } = useMemo(() => {
+export function CategoryChart({ transactions, lookups }: { transactions: Transaction[]; lookups: Lookups }) {
+  const rows = useMemo(() => {
     const byCategory = new Map<string, number>()
     let total = 0
     for (const t of transactions) {
@@ -44,10 +34,7 @@ export function CategoryChart({
       total += t.amount
     }
     const sorted = [...byCategory.entries()].sort((a, b) => b[1] - a[1])
-    const top = sorted.slice(0, MAX_SLICES)
-    const rest = sorted.slice(MAX_SLICES).reduce((s, [, v]) => s + v, 0)
-
-    const slices: Slice[] = top.map(([id, value]) => {
+    const rows: Row[] = sorted.slice(0, MAX_ROWS).map(([id, value]) => {
       const c = lookups.categories.get(id)
       return {
         id,
@@ -55,95 +42,46 @@ export function CategoryChart({
         value,
         color: c?.color ?? OTHER_COLOR,
         icon: c?.icon ?? "package",
-        percent: total ? (value / total) * 100 : 0,
+        share: total ? value / total : 0,
       }
     })
+    const rest = sorted.slice(MAX_ROWS).reduce((s, [, v]) => s + v, 0)
     if (rest > 0) {
-      slices.push({
+      rows.push({
         id: "others",
-        name: `${sorted.length - MAX_SLICES} kategori lainnya`,
+        name: `${sorted.length - MAX_ROWS} kategori lainnya`,
         value: rest,
         color: OTHER_COLOR,
         icon: "package",
-        percent: (rest / total) * 100,
+        share: rest / total,
       })
     }
-    return { slices, total }
+    return rows
   }, [transactions, lookups])
 
-  if (slices.length === 0) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        Belum ada pengeluaran di periode ini.
-      </p>
-    )
+  if (rows.length === 0) {
+    return <p className="py-8 text-center text-sm text-muted-foreground">Belum ada pengeluaran di periode ini.</p>
   }
 
-  const highlighted = slices.find((s) => s.id === activeId)
-
   return (
-    // Lays out by the card's own width, so it fits a narrow dashboard column too.
-    <div className="@container">
-      <div className="flex flex-col items-center gap-6 @md:flex-row @md:items-center">
-        <div className="relative size-52 shrink-0">
-          <PieChart width={208} height={208}>
-            <Pie
-              data={slices}
-              dataKey="value"
-              nameKey="name"
-              innerRadius={64}
-              outerRadius={100}
-              paddingAngle={slices.length > 1 ? 1.5 : 0}
-              cornerRadius={4}
-              stroke="var(--card)"
-              strokeWidth={2}
-              isAnimationActive={false}
-              onMouseEnter={(_, i) => setActiveId(slices[i]?.id ?? null)}
-              onMouseLeave={() => setActiveId(null)}
-            >
-              {slices.map((s) => (
-                <Cell
-                  key={s.id}
-                  fill={s.color}
-                  opacity={activeId && activeId !== s.id ? 0.35 : 1}
-                />
-              ))}
-            </Pie>
-          </PieChart>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-xs text-muted-foreground">
-              {highlighted ? highlighted.name : "Total"}
-            </span>
-            <span className="max-w-28 text-sm font-semibold tabular-nums">
-              {formatRupiah(highlighted ? highlighted.value : total)}
-            </span>
-          </div>
-        </div>
-
-        <ul className="w-full space-y-1">
-          {slices.map((s) => (
-            <li
-              key={s.id}
-              onMouseEnter={() => setActiveId(s.id)}
-              onMouseLeave={() => setActiveId(null)}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-2 py-1.5 transition-opacity",
-                activeId && activeId !== s.id && "opacity-50"
-              )}
-            >
-              <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} aria-hidden />
-              <IconBadge icon={s.icon} color={s.color} size="sm" shape="square" />
-              <span className="min-w-0 flex-1 truncate text-sm">{s.name}</span>
-              <span className="text-right text-sm tabular-nums">
-                <span className="font-medium">{formatRupiah(s.value)}</span>
-                <span className="ml-2 inline-block w-9 text-muted-foreground">
-                  {s.percent.toFixed(0)}%
+    <ul className="space-y-4">
+      {rows.map((r) => (
+        <li key={r.id} className="flex items-center gap-3">
+          <IconBadge icon={r.icon} color={r.color} size="sm" shape="square" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex justify-between gap-2 text-sm">
+              <span className="truncate font-medium">{r.name}</span>
+              <span className="shrink-0 tabular-nums">
+                {formatRupiah(r.value)}
+                <span className="ml-2 inline-block w-9 text-right text-muted-foreground">
+                  {Math.round(r.share * 100)}%
                 </span>
               </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+            </div>
+            <ProgressBar value={r.share} className="h-1.5" label={`Porsi ${r.name}`} />
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

@@ -1,15 +1,15 @@
 /*
  * Animated Lumbung logo. Parts (see animated-logo.tsx):
  *   .al-bg    rounded square background
- *   .al-roof  barn roof
- *   .al-l     the "L" body
- *   .al-leaf  the sprouting leaf
+ *   .al-roof  curved, pointed roof
+ *   .al-body  granary body on its stilts
+ *   .al-grain the rice grain, as its door
  *   .al-shine light sweep across the background
  *
  * Variants (data-variant on the <svg>):
- *   intro   — one-shot build-up, then the leaf sways a few times
+ *   intro   — one-shot build-up, then the grain sways a few times
  *             (--al-sway-count, default 3; "infinite" keeps it going)
- *   idle    — already built; leaf sways and the logo floats
+ *   idle    — already built; grain sways and the logo floats
  *   loading — parts pulse in sequence (for loading states)
  */
 
@@ -24,8 +24,8 @@
 
 .al-bg,
 .al-roof,
-.al-l,
-.al-leaf {
+.al-body,
+.al-grain {
   transform-box: fill-box;
 }
 
@@ -38,11 +38,11 @@
   transform-origin: center bottom;
   animation: al-drop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.35s both;
 }
-.al[data-variant="intro"] .al-l {
+.al[data-variant="intro"] .al-body {
   animation: al-reveal-down 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.8s both;
 }
-.al[data-variant="intro"] .al-leaf {
-  transform-origin: 0% 100%;
+.al[data-variant="intro"] .al-grain {
+  transform-origin: 50% 100%;
   animation:
     al-sprout 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.25s both,
     al-sway 3.2s ease-in-out 2s var(--al-sway-count, 3);
@@ -55,8 +55,8 @@
 .al[data-variant="idle"] {
   animation: al-float 4s ease-in-out infinite;
 }
-.al[data-variant="idle"] .al-leaf {
-  transform-origin: 0% 100%;
+.al[data-variant="idle"] .al-grain {
+  transform-origin: 50% 100%;
   animation: al-sway 3.2s ease-in-out infinite;
 }
 .al[data-variant="idle"] .al-shine {
@@ -65,18 +65,18 @@
 
 /* ---------- loading ---------- */
 .al[data-variant="loading"] .al-roof,
-.al[data-variant="loading"] .al-l,
-.al[data-variant="loading"] .al-leaf {
+.al[data-variant="loading"] .al-body,
+.al[data-variant="loading"] .al-grain {
   animation: al-pulse 1.2s ease-in-out infinite;
 }
 .al[data-variant="loading"] .al-roof {
   transform-origin: center bottom;
 }
-.al[data-variant="loading"] .al-l {
+.al[data-variant="loading"] .al-body {
   animation-delay: 0.15s;
 }
-.al[data-variant="loading"] .al-leaf {
-  transform-origin: 0% 100%;
+.al[data-variant="loading"] .al-grain {
+  transform-origin: 50% 100%;
   animation-delay: 0.3s;
 }
 

@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react"
-import { ChevronLeft, LayoutGrid, List, Plus, Receipt, Search, SlidersHorizontal, X } from "lucide-react"
+import { ChevronLeft, LayoutGrid, List, Receipt, Search, SlidersHorizontal, X } from "lucide-react"
 
 import { ResponsiveSheet } from "@/components/common/responsive-sheet"
 import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
-import { PageHeader } from "@/components/layout/page-header"
 import { PeriodNavigator } from "@/components/period/period-navigator"
 import { TRANSFER_GROUP, type CategoryGroup } from "@/components/transactions/category-group-values"
 import { CategoryGroupList, GroupIcon } from "@/components/transactions/category-groups"
@@ -151,18 +150,41 @@ export function TransactionsPage() {
 
   return (
     <>
-      {/* On phones the add button lives in the bottom dock. */}
-      <div className="hidden md:block">
-        <PageHeader
-          action={
-            <Button onClick={() => openForm()}>
-              <Plus /> Catat transaksi
-            </Button>
-          }
-        />
-      </div>
-
       <div className="space-y-5">
+        {/* Which period, and how to look at it */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {filters.scope === "period" && (
+            <PeriodNavigator className="lg:w-96" period={period} offset={offset} onOffsetChange={setOffset} />
+          )}
+          <Tabs className="lg:w-96" value={view} onValueChange={(v) => setView(v as ViewMode)}>
+            <TabsList className="w-full">
+              <TabsTrigger value="category" className="h-9">
+                <LayoutGrid /> Per kategori
+              </TabsTrigger>
+              <TabsTrigger value="list" className="h-9">
+                <List /> Semua transaksi
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <dl className="surface grid grid-cols-2 gap-x-4 gap-y-3 p-4 sm:grid-cols-3 sm:p-5">
+          <div>
+            <dt className="text-sm text-muted-foreground">Pemasukan</dt>
+            <dd className="font-semibold tabular-nums sm:text-xl">{formatRupiah(summary.income)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">Pengeluaran</dt>
+            <dd className="font-semibold tabular-nums sm:text-xl">{formatRupiah(summary.expense)}</dd>
+          </div>
+          <div className="col-span-2 flex items-baseline justify-between gap-3 border-t pt-3 sm:col-span-1 sm:block sm:border-t-0 sm:pt-0">
+            <dt className="text-sm text-muted-foreground">Selisih</dt>
+            <dd>
+              <SignedAmount value={summary.net} className="sm:text-xl" />
+            </dd>
+          </div>
+        </dl>
+
         {/* Search + filters */}
         <div className="space-y-2.5">
           <div className="flex gap-2">
@@ -220,38 +242,6 @@ export function TransactionsPage() {
             </div>
           )}
         </div>
-
-        <Tabs value={view} onValueChange={(v) => setView(v as ViewMode)}>
-          <TabsList className="w-full">
-            <TabsTrigger value="category" className="h-9">
-              <LayoutGrid /> Per kategori
-            </TabsTrigger>
-            <TabsTrigger value="list" className="h-9">
-              <List /> Semua transaksi
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        {filters.scope === "period" && (
-          <PeriodNavigator period={period} offset={offset} onOffsetChange={setOffset} />
-        )}
-
-        <dl className="surface grid grid-cols-3 divide-x p-4 text-center text-sm">
-          <div>
-            <dt className="text-muted-foreground">Pemasukan</dt>
-            <dd className="font-semibold tabular-nums">{formatRupiah(summary.income)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Pengeluaran</dt>
-            <dd className="font-semibold tabular-nums">{formatRupiah(summary.expense)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Selisih</dt>
-            <dd>
-              <SignedAmount value={summary.net} />
-            </dd>
-          </div>
-        </dl>
 
         {error && <ErrorMessage message={errorMessage(error)} />}
 

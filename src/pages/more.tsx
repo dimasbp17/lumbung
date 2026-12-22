@@ -1,57 +1,41 @@
 import { Link } from "react-router"
 import { ChevronRight } from "lucide-react"
 
-import { planningNav, reportNav, settingsNav, type NavItem } from "@/lib/navigation"
+import { navSections, settingsNav, type NavItem } from "@/lib/navigation"
 
-function MenuTile({ item }: { item: NavItem }) {
+function MenuRow({ item }: { item: NavItem }) {
   const Icon = item.icon
   return (
-    <Link
-      to={item.to}
-      className="surface flex items-center gap-3 p-4 transition-transform outline-none active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-        <Icon className="size-5" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{item.label}</span>
-        {item.description && (
-          <span className="block truncate text-sm text-muted-foreground">{item.description}</span>
-        )}
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-    </Link>
+    <li>
+      <Link
+        to={item.to}
+        className="flex min-h-16 items-center gap-4 px-4 py-2.5 transition-colors outline-none hover:bg-muted active:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <Icon className="size-5.5 shrink-0 text-primary" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{item.label}</span>
+          {item.description && <span className="block text-sm text-muted-foreground">{item.description}</span>}
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
   )
 }
 
-/** Menu of every feature that doesn't fit in the mobile dock. */
+/** Menu of every feature that doesn't fit in the mobile tab bar. */
 export function MorePage() {
   return (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted-foreground">Perencanaan</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {planningNav.map((item) => (
-            <MenuTile key={item.to} item={item} />
-          ))}
-        </div>
-      </section>
-      <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted-foreground">Laporan</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {reportNav.map((item) => (
-            <MenuTile key={item.to} item={item} />
-          ))}
-        </div>
-      </section>
-      <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted-foreground">Pengaturan</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {settingsNav.map((item) => (
-            <MenuTile key={item.to} item={item} />
-          ))}
-        </div>
-      </section>
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      {[...navSections, { title: "Pengaturan", items: settingsNav }].map((section) => (
+        <section key={section.title} className="space-y-2">
+          <h2 className="px-1 text-base font-semibold">{section.title}</h2>
+          <ul className="surface divide-y overflow-hidden">
+            {section.items.map((item) => (
+              <MenuRow key={item.to} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

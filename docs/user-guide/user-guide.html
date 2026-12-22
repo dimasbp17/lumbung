@@ -22,7 +22,7 @@
   }
 
   :root {
-    --primary: #007f51;
+    --primary: #27762f;
     --primary-light: #35cb90;
     --accent: #dcf4e7;
     --accent-fg: #004a30;
@@ -241,10 +241,10 @@
   <div class="glow g3"></div>
   <div class="cover-top">
     <svg class="cover-logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="120" height="120" rx="28" fill="#007f51" />
-      <path d="M29.5 51.5C27.2 53.6 27 57.2 29.1 59.5C31.2 61.8 34.8 62 37.1 59.9L60 39.2L82.9 59.9C85.2 62 88.8 61.8 90.9 59.5C93 57.2 92.8 53.6 90.5 51.5L64.7 28.2C62 25.8 58 25.8 55.3 28.2L29.5 51.5Z" fill="#dcf4e7" />
-      <path d="M41 53C41 49.134 44.134 46 48 46C51.866 46 55 49.134 55 53V73C55 75.2091 56.7909 77 59 77H81C84.866 77 88 80.134 88 84C88 87.866 84.866 91 81 91H53C46.3726 91 41 85.6274 41 79V53Z" fill="#FFFFFF" />
-      <path d="M82 48C69.8497 48 61 56.8497 61 69C61 69.5523 61.4477 70 62 70C74.1503 70 83 61.1503 83 49C83 48.4477 82.5523 48 82 48Z" fill="#35cb90" />
+      <rect width="120" height="120" rx="28" fill="#27762f" />
+      <path d="M56 22C58 19 62 19 64 22C72 36 82 46 95 54C98 56 97 60 93 60H27C23 60 22 56 25 54C38 46 48 36 56 22Z" fill="#d6f391" />
+      <path d="M38 64H82V88H85C86.7 88 88 89.3 88 91S86.7 94 85 94H77V101C77 102.7 75.7 104 74 104H73C71.3 104 70 102.7 70 101V94H50V101C50 102.7 48.7 104 47 104H46C44.3 104 43 102.7 43 101V94H35C33.3 94 32 92.7 32 91S33.3 88 35 88H38Z" fill="#FFFFFF" />
+      <path d="M60 66C68 72 68 80 60 86C52 80 52 72 60 66Z" fill="#27762f" />
     </svg>
     <h1>Panduan<br />Pengguna Lumbung</h1>
     <p class="subtitle">Cara mencatat, merencanakan, dan mengelola keuangan keluarga bersama-sama.</p>
@@ -367,11 +367,11 @@
   <div class="card">
     <h4>Di HP</h4>
     <p>Menu ada di <strong>bilah bawah</strong>: Beranda, Transaksi, tombol <strong>+</strong> besar di tengah, Dompet, dan Lainnya.
-      Menu <span class="ui">Lainnya</span> berisi Anggaran, Tabungan, Tagihan rutin, Cicilan, Utang-piutang, Proyeksi, Laporan, Kekayaan bersih, Log aktivitas, Pengaturan, dan Kategori.</p>
+      Menu <span class="ui">Lainnya</span> berisi Anggaran, Tabungan, Proyeksi, Tagihan rutin, Cicilan, Utang-piutang, Laporan, Kekayaan bersih, Log aktivitas, Pengaturan, dan Kategori.</p>
   </div>
   <div class="card">
     <h4>Di komputer</h4>
-    <p>Semua menu ada di <strong>sisi kiri</strong>, dikelompokkan menjadi menu utama, <em>Perencanaan</em>, dan <em>Laporan</em>.
+    <p>Semua menu ada di <strong>sisi kiri</strong>, dikelompokkan menjadi menu utama, <em>Rencana</em>, <em>Tagihan dan utang</em>, dan <em>Laporan</em>.
       Tombol <span class="ui">Catat transaksi</span> selalu ada di bagian atasnya.</p>
   </div>
 </div>
@@ -385,15 +385,15 @@
   <div class="row"><div>Pemasukan<br /><strong>Rp 11.500.000</strong></div><div>Pengeluaran<br /><strong>Rp 6.820.000</strong></div></div>
 </div>
 <ul>
-  <li><strong>Catat cepat</strong>: tiga tombol di samping salam untuk langsung mencatat pengeluaran, pemasukan, atau transfer.</li>
-  <li><strong>Total saldo</strong>: uang di semua dompet, beserta periode berjalan dan sudah hari ke berapa dari periode itu.</li>
+  <li><strong>Total saldo</strong>: uang di semua dompet, beserta saldo empat dompet terbesar. Tekan <span class="ui">Lihat … dompet</span> untuk membuka semuanya.</li>
+  <li><strong>Catat cepat</strong>: tiga tombol di bawah saldo untuk langsung mencatat pengeluaran, pemasukan, atau transfer.</li>
+  <li><strong>Sisa periode ini</strong>: pemasukan dikurangi pengeluaran. Bilahnya terisi sesuai bagian pemasukan yang sudah terpakai, dan garis tegak <em>Hari ini</em> menandai sudah sejauh mana periode berjalan. Kalau isian bilah melewati garis itu, uang terpakai lebih cepat daripada waktu.</li>
   <li><strong>Pemasukan</strong> dan <strong>Pengeluaran</strong>: jumlah periode ini, dibanding periode lalu sampai hari yang sama. Misalnya hari ini hari ke-10, yang dibandingkan adalah 10 hari pertama periode lalu, jadi perbandingannya adil. Warna hijau berarti kabar baik (pemasukan naik atau pengeluaran turun), merah sebaliknya.</li>
-  <li><strong>Selisih</strong>: pemasukan dikurangi pengeluaran, dan berapa persen pemasukan yang masih tersisa.</li>
   <li><strong>Pengeluaran berjalan</strong>: grafik total pengeluaran dari awal periode sampai hari ini (garis hijau), dibanding periode lalu (garis putus-putus). Kalau garis hijau ada di atas garis putus-putus, belanja periode ini lebih cepat daripada periode lalu. Arahkan kursor atau ketuk grafik untuk melihat angka per hari.</li>
-  <li><strong>Tagihan terdekat</strong>: tagihan yang terlambat atau jatuh tempo dalam 7 hari (muncul jika ada). Di HP kartu ini tampil paling atas.</li>
+  <li><strong>Tagihan terdekat</strong>: tagihan yang terlambat atau jatuh tempo dalam 7 hari (muncul jika ada). Di HP kartu ini tampil tepat di bawah ringkasan.</li>
   <li><strong>Perkiraan akhir periode</strong>: perkiraan saldo semua dompet di hari terakhir periode ini, dengan peringatan bila diperkirakan minus (lihat <a href="#proyeksi">Proyeksi arus kas</a>).</li>
   <li><strong>Anggaran periode ini</strong>: anggaran yang paling mendekati batas (muncul jika sudah membuat anggaran).</li>
-  <li><strong>Pengeluaran per kategori</strong>: grafik lingkaran lima kategori terbesar.</li>
+  <li><strong>Pengeluaran per kategori</strong>: lima kategori terbesar, diurutkan dari yang paling banyak.</li>
   <li><strong>Transaksi terakhir</strong>: enam catatan terbaru.</li>
 </ul>
 
@@ -418,9 +418,9 @@
   <li>Ketik <strong>nominal</strong>. Beli makan tiga kali dan baru dicatat malam hari? Tidak perlu menjumlah sendiri: tekan ikon <strong>kalkulator</strong> di ujung kanan kolom nominal, lalu ketik <em>25000 + 21000 + 21700</em> dengan tombol di layar. Totalnya langsung tampil; tekan <span class="ui">Pakai Rp 67.700</span> untuk memasukkannya ke nominal. Ada juga tombol <span class="ui">000</span>, <span class="ui">−</span>, dan <span class="ui">×</span> (misal <em>3 × 25.000</em>). Rinciannya tidak ikut tersimpan; tulis di catatan bila perlu.</li>
   <li>Pilih <strong>dompet</strong> yang dipakai dari menu pilihan; saldo tiap dompet ikut ditampilkan. Lumbung otomatis memilih dompet yang terakhir Anda pakai di perangkat ini, jadi cukup periksa sekilas. Untuk transfer, pilih dompet asal dan dompet tujuan.</li>
   <li>Pilih <strong>kategori</strong> dengan mengetuk ikonnya.</li>
-  <li>Periksa <strong>tanggal</strong> (otomatis hari ini), tambahkan <strong>catatan</strong> bila perlu, misal "belanja di pasar".</li>
-  <li>Ingin menyimpan bukti belanja? Tekan <span class="ui">Lampirkan foto struk</span>, lalu ambil foto dengan kamera atau pilih dari galeri. Foto diperkecil otomatis agar hemat kuota, dan baru diunggah saat Anda menekan <span class="ui">Simpan</span>.</li>
-  <li>Pastikan <strong>Dicatat oleh</strong> sudah benar, lalu tekan <span class="ui">Simpan</span>.</li>
+  <li>Periksa <strong>tanggal</strong> (otomatis hari ini; ada tombol <span class="ui">Kemarin</span>), tambahkan <strong>catatan</strong> bila perlu, misal "belanja di pasar".</li>
+  <li>Ingin menyimpan bukti belanja? Buka <span class="ui">Foto struk dan pencatat</span>, tekan <span class="ui">Lampirkan foto struk</span>, lalu ambil foto dengan kamera atau pilih dari galeri. Foto diperkecil otomatis agar hemat kuota, dan baru diunggah saat Anda menekan <span class="ui">Simpan</span>.</li>
+  <li>Pastikan nama pencatat di baris <span class="ui">Foto struk dan pencatat</span> sudah benar, lalu tekan <span class="ui">Simpan</span>.</li>
 </ol>
 
 <div class="note">
@@ -481,7 +481,7 @@
 <p>Semua catatan dalam satu daftar, dikelompokkan per tanggal beserta total hariannya.</p>
 
 <h3>Berpindah periode</h3>
-<p>Gunakan tombol panah kiri dan kanan di bawah kolom pencarian untuk melihat periode sebelumnya. Tekan <span class="ui">Kembali ke periode ini</span> untuk kembali.
+<p>Gunakan tombol panah kiri dan kanan di bagian atas halaman untuk melihat periode sebelumnya. Tekan <span class="ui">Kembali ke periode ini</span> untuk kembali.
   Ringkasan pemasukan, pengeluaran, dan selisih ikut menyesuaikan.</p>
 
 <h3>Mencari</h3>

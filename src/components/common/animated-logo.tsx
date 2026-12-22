@@ -11,7 +11,7 @@ interface AnimatedLogoProps {
   /** Accessible label; omit when the logo is decorative */
   label?: string
   /**
-   * Intro only: how many times the leaf sways after the build-up before it
+   * Intro only: how many times the rice grain sways after the build-up before it
    * rests. Keep this small so the logo is not animating forever. Default 3.
    */
   swayCount?: number | "infinite"
@@ -51,27 +51,19 @@ export function AnimatedLogo({ variant = "intro", className, label, swayCount = 
       </defs>
 
       <g className="al-bg">
-        <rect width="120" height="120" rx="28" fill="#007f51" />
+        <rect width="120" height="120" rx="28" fill="#27762f" />
         <g clipPath={`url(#${clipId})`}>
           <rect className="al-shine" x="0" y="-20" width="40" height="160" fill={`url(#${shineId})`} />
         </g>
       </g>
 
+      <path className="al-roof" d="M56 22C58 19 62 19 64 22C72 36 82 46 95 54C98 56 97 60 93 60H27C23 60 22 56 25 54C38 46 48 36 56 22Z" fill="#d6f391" />
       <path
-        className="al-roof"
-        d="M29.5 51.5C27.2 53.6 27 57.2 29.1 59.5C31.2 61.8 34.8 62 37.1 59.9L60 39.2L82.9 59.9C85.2 62 88.8 61.8 90.9 59.5C93 57.2 92.8 53.6 90.5 51.5L64.7 28.2C62 25.8 58 25.8 55.3 28.2L29.5 51.5Z"
-        fill="#dcf4e7"
-      />
-      <path
-        className="al-l"
-        d="M41 53C41 49.134 44.134 46 48 46C51.866 46 55 49.134 55 53V73C55 75.2091 56.7909 77 59 77H81C84.866 77 88 80.134 88 84C88 87.866 84.866 91 81 91H53C46.3726 91 41 85.6274 41 79V53Z"
+        className="al-body"
+        d="M38 64H82V88H85C86.7 88 88 89.3 88 91S86.7 94 85 94H77V101C77 102.7 75.7 104 74 104H73C71.3 104 70 102.7 70 101V94H50V101C50 102.7 48.7 104 47 104H46C44.3 104 43 102.7 43 101V94H35C33.3 94 32 92.7 32 91S33.3 88 35 88H38Z"
         fill="#FFFFFF"
       />
-      <path
-        className="al-leaf"
-        d="M82 48C69.8497 48 61 56.8497 61 69C61 69.5523 61.4477 70 62 70C74.1503 70 83 61.1503 83 49C83 48.4477 82.5523 48 82 48Z"
-        fill="#35cb90"
-      />
+      <path className="al-grain" d="M60 66C68 72 68 80 60 86C52 80 52 72 60 66Z" fill="#27762f" />
     </svg>
   )
 }

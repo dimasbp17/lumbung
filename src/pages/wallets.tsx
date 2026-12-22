@@ -66,7 +66,7 @@ export function WalletsPage() {
             <CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-muted-foreground">Total saldo</p>
-                <p className="text-2xl font-semibold tabular-nums">{formatRupiah(total)}</p>
+                <p className="font-heading text-3xl font-bold tabular-nums">{formatRupiah(total)}</p>
               </div>
               <Button variant="outline" onClick={() => openFormWithType("transfer")}>
                 <ArrowLeftRight /> Transfer / tarik tunai

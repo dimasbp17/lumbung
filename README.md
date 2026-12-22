@@ -115,14 +115,14 @@ cukup daftar akun baru.
 - **Transaksi**: pemasukan, pengeluaran, transfer; tambah/ubah/hapus (dengan konfirmasi);
   tampilan **Per kategori** (per hari, lalu per kategori; ketuk untuk riwayat kategori itu) atau
   **Semua transaksi** dikelompokkan per tanggal dengan total harian; navigasi per periode;
-  tombol tambah selalu terlihat (tombol melayang di HP, tombol di sidebar di desktop)
+  tombol tambah selalu terlihat (tombol tengah bilah bawah di HP, tombol di sidebar di desktop)
 - **Kategori**: 14 kategori pengeluaran & 5 kategori pemasukan bawaan; bisa ditambah, diubah
   (nama, ikon, warna), dan dinonaktifkan
-- **Landing page** (`/`): perkenalan aplikasi; tombolnya berubah menjadi "Buka Beranda" jika sudah masuk
-- **Top bar**: judul halaman di kiri; menu profil di kanan (ganti profil perangkat, Pengaturan, Halaman depan, Keluar)
-- **Beranda** (`/beranda`): dasbor dengan total saldo dan progres hari periode, kartu pemasukan,
-  pengeluaran, dan selisih (dibanding periode lalu sampai hari yang sama), grafik pengeluaran berjalan
-  vs periode lalu, donut pengeluaran per kategori, dan 6 transaksi terakhir; grid 3 kolom di layar lebar
+- **Landing page** (`/`): contoh interaktif (catat belanja, sisa periode berubah) dan fitur dalam urutan satu periode; tombolnya berubah menjadi "Buka Beranda" jika sudah masuk
+- **Top bar**: judul halaman di kiri (salam dan tanggal di Beranda); menu profil di kanan (ganti profil perangkat, Pengaturan, Halaman depan, Keluar)
+- **Beranda** (`/beranda`): dasbor dengan total saldo dan dompet terbesar, sisa periode ini dengan
+  bilah pemakaian dan penanda hari ini, pemasukan dan pengeluaran (dibanding periode lalu sampai hari yang
+  sama), 6 transaksi terakhir, grafik pengeluaran berjalan vs periode lalu, dan pengeluaran per kategori
 - **Pengaturan**: format `Rp 1.500.000`, tanggal awal periode bulanan (1–28, misal tanggal gajian),
   mode terang/gelap/ikuti HP
 
@@ -142,7 +142,7 @@ cukup daftar akun baru.
   cicilan pembayaran sampai lunas; bisa dikaitkan ke dompet
 - **Pencarian & filter transaksi**: cari catatan/nama kategori; filter jenis, kategori, dompet,
   pencatat, dan waktu (per periode, semua waktu, atau rentang tanggal)
-- Menu **Lainnya** (`/lainnya`) di HP untuk fitur yang tidak muat di dock bawah
+- Menu **Lainnya** (`/lainnya`) di HP untuk fitur yang tidak muat di bilah bawah
 
 ### ✅ PWA
 

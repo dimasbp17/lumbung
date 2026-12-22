@@ -10,17 +10,17 @@ const variants: { variant: AnimatedLogoVariant; title: string; description: stri
     variant: "intro",
     title: "Intro",
     description:
-      "Kotak muncul, atap jatuh, huruf L tergambar dari atas, daun tumbuh, lalu kilau lewat. Setelahnya daun terus bergoyang pelan.",
+      "Kotak muncul, atap jatuh, badan lumbung tergambar dari atas, bulir padi tumbuh, lalu kilau lewat. Setelahnya bulir padi bergoyang pelan beberapa kali.",
   },
   {
     variant: "idle",
     title: "Diam (loop)",
-    description: "Logo melayang pelan, daun bergoyang, dan kilau lewat setiap beberapa detik.",
+    description: "Logo melayang pelan, bulir padi bergoyang, dan kilau lewat setiap beberapa detik.",
   },
   {
     variant: "loading",
     title: "Memuat",
-    description: "Atap, huruf L, dan daun berdenyut bergantian. Cocok untuk layar memuat.",
+    description: "Atap, badan lumbung, dan bulir padi berdenyut bergantian. Cocok untuk layar memuat.",
   },
 ]
 

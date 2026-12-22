@@ -8,7 +8,7 @@ import { MemberChoicePrompt } from "@/components/members/member-choice-prompt"
 import { OfflineBanner } from "@/components/pwa/offline-banner"
 import { Button } from "@/components/ui/button"
 import { useLookups } from "@/hooks/use-lookups"
-import { dockNav, mainNav, morePaths, planningNav, reportNav, settingsNav, type NavItem } from "@/lib/navigation"
+import { dockNav, mainNav, morePaths, navSections, settingsNav, type NavItem } from "@/lib/navigation"
 import { takePendingInvite } from "@/lib/invite"
 import { cn } from "@/lib/utils"
 import { useTransactionForm } from "@/providers/transaction-form-context"
@@ -18,7 +18,7 @@ function isActivePath(pathname: string, item: NavItem): boolean {
   return pathname === item.to || pathname.startsWith(`${item.to}/`)
 }
 
-function DockLink({ item }: { item: NavItem }) {
+function TabLink({ item }: { item: NavItem }) {
   const { pathname } = useLocation()
   const active = isActivePath(pathname, item)
   const Icon = item.icon
@@ -27,18 +27,11 @@ function DockLink({ item }: { item: NavItem }) {
       to={item.to}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium transition-colors",
-        active ? "text-primary" : "text-muted-foreground"
+        "flex h-16 flex-col items-center justify-center gap-1 rounded-lg text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        active ? "font-semibold text-primary" : "font-medium text-muted-foreground hover:text-foreground"
       )}
     >
-      <span
-        className={cn(
-          "flex h-8 w-14 items-center justify-center rounded-full transition-all duration-300",
-          active ? "bg-ink text-lime dark:bg-lime dark:text-lime-foreground" : "group-hover:bg-muted"
-        )}
-      >
-        <Icon className="size-5.5" strokeWidth={active ? 2.4 : 2} />
-      </span>
+      <Icon className="size-6" strokeWidth={active ? 2.4 : 1.9} aria-hidden />
       {item.label}
     </Link>
   )
@@ -51,15 +44,14 @@ function SidebarLink({ item }: { item: NavItem }) {
       to={item.to}
       className={({ isActive }) =>
         cn(
-          "relative flex h-[2.875rem] shrink-0 items-center gap-3 rounded-full px-4 text-[0.95rem] transition-colors",
+          "flex h-9 shrink-0 items-center gap-3 rounded-lg px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring pointer-coarse:h-11",
           isActive
-            ? // A clear but quiet pill: brighter than hover, lime icon, bold label.
-              "bg-white/15 font-semibold text-sidebar-foreground ring-1 ring-white/10 [&_svg]:text-lime"
-            : "text-sidebar-foreground/65 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+            ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+            : "text-sidebar-foreground/80 hover:bg-muted hover:text-sidebar-foreground"
         )
       }
     >
-      <Icon className="size-5" />
+      <Icon className="size-4.5 shrink-0" aria-hidden />
       {item.label}
     </NavLink>
   )
@@ -79,36 +71,36 @@ export function AppLayout() {
   return (
     <div className="min-h-svh md:flex">
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 hidden h-svh w-68 shrink-0 flex-col gap-6 border-r border-sidebar-border bg-sidebar px-5 py-7 text-sidebar-foreground md:flex">
-
-        <Link to="/beranda" className="flex items-center gap-3 px-1">
-          <Logo />
-          <div className="leading-tight">
-            <p className="font-heading text-lg font-bold tracking-tight">Lumbung</p>
-            <p className="text-xs text-sidebar-foreground/60">Keuangan keluarga</p>
-          </div>
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-5 border-r border-sidebar-border bg-sidebar px-4 pt-5 text-sidebar-foreground md:flex">
+        <Link
+          to="/beranda"
+          className="flex items-center gap-3 rounded-lg px-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <Logo className="size-9" />
+          <span className="font-heading text-lg font-bold tracking-tight">Lumbung</span>
         </Link>
-        <Button variant="lime" size="lg" onClick={() => openForm()} className="h-12 w-full">
+        <Button variant="lime" size="lg" onClick={() => openForm()} className="w-full">
           <Plus className="size-5" strokeWidth={2.5} /> Catat transaksi
         </Button>
         {/* Scrolls on short screens */}
-        <nav className="scrollbar-subtle -mx-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
+        <nav
+          aria-label="Menu utama"
+          className="scrollbar-subtle -mx-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pt-0.5 pb-5"
+        >
           {mainNav.map((item) => (
             <SidebarLink key={item.to} item={item} />
           ))}
-          <p className="mt-4 mb-1 px-4 text-xs font-semibold tracking-wider text-sidebar-foreground/45 uppercase">
-            Perencanaan
-          </p>
-          {planningNav.map((item) => (
-            <SidebarLink key={item.to} item={item} />
+          {navSections.map((section) => (
+            <div key={section.title} role="group" aria-label={section.title} className="mt-4 flex flex-col gap-0.5">
+              <p aria-hidden className="px-3 pb-1 text-xs text-muted-foreground">
+                {section.title}
+              </p>
+              {section.items.map((item) => (
+                <SidebarLink key={item.to} item={item} />
+              ))}
+            </div>
           ))}
-          <p className="mt-4 mb-1 px-4 text-xs font-semibold tracking-wider text-sidebar-foreground/45 uppercase">
-            Laporan
-          </p>
-          {reportNav.map((item) => (
-            <SidebarLink key={item.to} item={item} />
-          ))}
-          <div className="mt-4">
+          <div className="mt-4 border-t border-sidebar-border pt-3">
             <SidebarLink item={settingsNav[0]} />
           </div>
         </nav>
@@ -117,30 +109,30 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <OfflineBanner />
-        <main className="w-full flex-1 px-4 pt-5 pb-36 sm:px-6 md:pt-8 md:pb-10 lg:px-8 xl:px-10">
+        <main className="w-full flex-1 px-4 pt-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-4 md:pb-10 lg:px-8 xl:px-10">
           <Outlet />
         </main>
       </div>
 
-      {/* Floating navigation dock (mobile) with the add button in the middle */}
+      {/* Tab bar (mobile): attached to the edge, with the add button in the middle */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-5 items-center rounded-[1.75rem] bg-card/85 px-1 shadow-elevated ring-1 ring-foreground/5 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <DockLink item={dockNav[0]} />
-        <DockLink item={dockNav[1]} />
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => openForm()}
-            aria-label="Catat transaksi"
-            className="-mt-7 flex size-15 items-center justify-center rounded-full bg-lime text-lime-foreground ring-4 ring-background transition-transform outline-none hover:scale-105 active:scale-95 focus-visible:ring-ring"
-          >
-            <Plus className="size-7" strokeWidth={2.5} />
-          </button>
-        </div>
-        <DockLink item={dockNav[2]} />
-        <DockLink item={dockNav[3]} />
+        <TabLink item={dockNav[0]} />
+        <TabLink item={dockNav[1]} />
+        <button
+          type="button"
+          onClick={() => openForm()}
+          aria-label="Catat transaksi"
+          className="group flex h-16 items-center justify-center outline-none"
+        >
+          <span className="flex h-12 w-14 items-center justify-center rounded-2xl bg-lime text-lime-foreground transition-[filter] group-hover:brightness-95 group-focus-visible:ring-3 group-focus-visible:ring-ring group-active:brightness-90">
+            <Plus className="size-6.5" strokeWidth={2.5} aria-hidden />
+          </span>
+        </button>
+        <TabLink item={dockNav[2]} />
+        <TabLink item={dockNav[3]} />
       </nav>
 
       <MemberChoicePrompt />

@@ -73,7 +73,7 @@
 
 /*
  * Lumbung theme, after the green reference the owner picked: a deep, true
- * forest green ("ink") for the sidebar and hero surfaces, a bright soft lime
+ * forest green ("ink") for the balance panel and hero surfaces, a bright soft lime
  * for the main action and highlights, a vivid mid green for buttons and links,
  * and a neutral light-grey page with white cards and near-black text.
  * Every text pair is checked for WCAG AA.
@@ -106,21 +106,21 @@
     --chart-income: #387d3d;
     --chart-expense: #dc2626;
     --radius: 0.75rem;
-    /* Deep forest surfaces (hero cards, sidebar) and the lime accent */
+    /* Deep forest surfaces (balance panel, landing hero) and the lime accent */
     --ink: oklch(0.37 0.1 145);
     --ink-foreground: oklch(0.985 0.005 140);
     --lime: oklch(0.915 0.14 125);
     --lime-foreground: oklch(0.27 0.07 145);
-    /* The sidebar is an ink panel in both themes */
-    --sidebar: var(--ink);
-    --sidebar-foreground: oklch(0.985 0.005 140);
-    --sidebar-primary: var(--lime);
-    --sidebar-primary-foreground: var(--lime-foreground);
-    --sidebar-accent: oklch(1 0 0 / 10%);
-    --sidebar-accent-foreground: var(--lime);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: var(--lime);
-    /* Card shadow: two very subtle layers */
+    /* The sidebar is a plain light panel, so the balance panel is the only dark surface */
+    --sidebar: var(--card);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    /* For floating layers only; cards are flat */
     --elevation: 0 1px 2px oklch(0.2 0.02 145 / 4%), 0 8px 24px -10px oklch(0.2 0.02 145 / 10%);
     --elevation-high: 0 2px 6px oklch(0.2 0.02 145 / 7%), 0 24px 48px -16px oklch(0.2 0.02 145 / 24%);
 }
@@ -155,8 +155,6 @@
     --ink-foreground: oklch(0.985 0.005 140);
     --lime: oklch(0.89 0.14 125);
     --lime-foreground: oklch(0.2 0.05 145);
-    --sidebar: oklch(0.19 0.03 145);
-    --sidebar-border: oklch(1 0 0 / 7%);
     --elevation: 0 1px 2px oklch(0 0 0 / 30%);
     --elevation-high: 0 2px 6px oklch(0 0 0 / 35%), 0 24px 48px -16px oklch(0 0 0 / 60%);
 }
@@ -169,14 +167,12 @@
     box-shadow: var(--elevation-high);
 }
 
-/* Standard card surface: white, large radius, soft shadow, hairline outline */
+/* Standard card surface: flat white with a hairline; shadow is kept for floating layers */
 @utility surface {
     background-color: var(--card);
     color: var(--card-foreground);
     border-radius: calc(var(--radius) * 1.5);
-    box-shadow: var(--elevation);
-    outline: 1px solid color-mix(in oklch, var(--foreground) 5%, transparent);
-    outline-offset: -1px;
+    border: 1px solid var(--border);
 }
 
 @layer base {
@@ -189,9 +185,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* A barely visible green tint at the top, so pages are not flat paper */
-    background-image: radial-gradient(60rem 24rem at 85% -10%, color-mix(in oklch, var(--primary) 5%, transparent), transparent 70%);
-    background-repeat: no-repeat;
   }
   h1, h2, h3 {
     @apply font-heading tracking-tight;
@@ -233,17 +226,6 @@
         background-clip: content-box;
         background-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
     }
-}
-
-/* ---------------------------------------------------------------------------
- * Hero surface (home balance card): deep forest with one soft green glow
- * ------------------------------------------------------------------------- */
-@utility bg-hero {
-    background-color: var(--ink);
-    color: var(--ink-foreground);
-    background-image:
-        radial-gradient(26rem 18rem at 100% 0%, oklch(0.55 0.14 142 / 55%), transparent 70%),
-        linear-gradient(160deg, oklch(0.4 0.11 145), var(--ink) 60%);
 }
 
 /* Lime marker stroke behind a word */

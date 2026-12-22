@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { ArrowDown, Split, Trash } from "lucide-react"
+import { ArrowDown, Check, ChevronDown, Split, Trash } from "lucide-react"
 import { toast } from "sonner"
 
 import { AmountInput } from "@/components/common/amount-input"
@@ -29,7 +29,7 @@ import {
 import { lastWalletId, rememberWallet, useWallets } from "@/hooks/use-wallets"
 import { errorMessage } from "@/lib/error"
 import { addToOutbox, isNetworkError } from "@/lib/outbox"
-import { todayWib } from "@/lib/format"
+import { addDays, todayWib } from "@/lib/format"
 import { deleteReceipt, noReceiptChange, uploadReceipt, type ReceiptChange } from "@/lib/receipt"
 import { useAuth } from "@/providers/auth-context"
 import { cn } from "@/lib/utils"
@@ -182,6 +182,12 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
     if (next === "transfer") setSplitting(false)
     else setPartsState((prev) => prev.map((p) => ({ ...p, categoryId: null })))
   }
+
+  const today = todayWib()
+  const quickDates = [
+    { label: "Hari ini", value: today },
+    { label: "Kemarin", value: addDays(today, -1) },
+  ]
 
   const validate = (): FormErrors => {
     const e: FormErrors = {}
@@ -434,6 +440,21 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
           aria-invalid={Boolean(errors.date) || undefined}
           className="h-12 text-base"
         />
+        <div className="flex gap-2">
+          {quickDates.map((d) => (
+            <Button
+              key={d.label}
+              type="button"
+              variant={date === d.value ? "secondary" : "outline"}
+              aria-pressed={date === d.value}
+              className="h-11 flex-1"
+              onClick={() => setDate(d.value)}
+            >
+              {date === d.value && <Check aria-hidden />}
+              {d.label}
+            </Button>
+          ))}
+        </div>
       </Field>
 
       <Field label="Catatan (opsional)" htmlFor="note">
@@ -448,17 +469,29 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
         />
       </Field>
 
-      <Field label="Foto struk (opsional)">
-        <ReceiptField storedPath={transaction?.receipt_path ?? null} value={receipt} onChange={setReceipt} />
-      </Field>
+      {/* Rarely changed, so folded away; the current recorder stays visible. */}
+      <details className="group rounded-xl border" open={Boolean(transaction?.receipt_path) || undefined}>
+        <summary className="flex min-h-12 list-none items-center gap-2 rounded-xl px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">Foto struk dan pencatat</span>
+          <span className="max-w-32 truncate font-normal text-muted-foreground">
+            {receipt.file ? "Foto dilampirkan" : members.find((m) => m.id === recorder)?.name}
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="grid gap-5 px-3 pt-2 pb-4">
+          <Field label="Foto struk (opsional)">
+            <ReceiptField storedPath={transaction?.receipt_path ?? null} value={receipt} onChange={setReceipt} />
+          </Field>
+          {members.length > 0 && (
+            <Field label="Dicatat oleh">
+              <MemberPicker members={members} value={recorder} onChange={setRecorder} />
+            </Field>
+          )}
+        </div>
+      </details>
 
-      {members.length > 0 && (
-        <Field label="Dicatat oleh">
-          <MemberPicker members={members} value={recorder} onChange={setRecorder} />
-        </Field>
-      )}
-
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+      {/* Stays at the bottom of the sheet while the form scrolls. Offsets cancel the sheet body padding. */}
+      <div className="sticky -bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-10 -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] flex justify-between gap-2 border-t bg-popover px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-4">
         {transaction ? (
           <Button
             type="button"
@@ -475,7 +508,7 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
           type="submit"
           size="lg"
           disabled={save.isPending || saveGroup.isPending || uploading}
-          className="sm:min-w-40"
+          className="flex-1 sm:min-w-40 sm:flex-none"
         >
           {uploading ? "Mengunggah foto…" : save.isPending || saveGroup.isPending ? "Menyimpan…" : "Simpan"}
         </Button>

@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { Period } from "@/lib/period"
+import { cn } from "@/lib/utils"
 
 interface PeriodNavigatorProps {
   period: Period
@@ -9,6 +10,7 @@ interface PeriodNavigatorProps {
   onOffsetChange: (offset: number) => void
   /** What one step moves by; changes the button labels */
   unit?: "period" | "year"
+  className?: string
 }
 
 const unitLabels = {
@@ -16,10 +18,10 @@ const unitLabels = {
   year: { previous: "Tahun sebelumnya", next: "Tahun berikutnya", reset: "Kembali ke tahun ini" },
 }
 
-export function PeriodNavigator({ period, offset, onOffsetChange, unit = "period" }: PeriodNavigatorProps) {
+export function PeriodNavigator({ period, offset, onOffsetChange, unit = "period", className }: PeriodNavigatorProps) {
   const labels = unitLabels[unit]
   return (
-    <div className="surface flex items-center justify-between gap-2 p-1.5">
+    <div className={cn("surface flex items-center justify-between gap-2 p-1", className)}>
       <Button
         variant="ghost"
         size="icon"

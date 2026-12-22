@@ -13,7 +13,7 @@ const logoSvg = readFileSync(resolve(root, "public/images/logo-lumbung.svg"), "u
 const outDir = resolve(root, "public/icons")
 mkdirSync(outDir, { recursive: true })
 
-const BRAND = "#007f51"
+const BRAND = "#27762f"
 
 /** The logo's inner shapes (everything except its own background rect). */
 const inner = logoSvg
