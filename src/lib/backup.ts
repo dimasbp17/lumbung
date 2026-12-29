@@ -17,7 +17,7 @@ const TABLES = {
   wallets: "id, name, type, icon, color, initial_balance, created_at",
   categories: "id, name, type, icon, color, is_active, sort_order, created_at",
   transactions:
-    "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, split_id, loan_id, recurring_id, created_at",
+    "id, type, amount, date, category_id, wallet_id, to_wallet_id, note, recorded_by, receipt_path, split_id, loan_id, recurring_id, shopping_list_id, created_at",
   budgets: "id, category_id, amount, created_at",
   savings_goals: "id, name, target_amount, target_date, icon, color, note, created_at",
   savings_entries: "id, goal_id, amount, date, wallet_id, note, recorded_by, created_at",

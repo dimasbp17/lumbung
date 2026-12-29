@@ -112,7 +112,7 @@ export function ShoppingListForm({ list, onSaved, onDeleted }: ShoppingListFormP
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title={`Hapus daftar "${list?.title ?? ""}"?`}
-        description="Semua barang di dalamnya ikut terhapus untuk semua anggota keluarga."
+        description="Semua barang di dalamnya ikut terhapus untuk semua anggota keluarga. Transaksi yang sudah dicatat tetap ada."
         onConfirm={handleDelete}
         pending={remove.isPending}
       />

@@ -32,6 +32,7 @@ import { addToOutbox, isNetworkError } from "@/lib/outbox"
 import { addDays, todayWib } from "@/lib/format"
 import { deleteReceipt, noReceiptChange, uploadReceipt, type ReceiptChange } from "@/lib/receipt"
 import { useAuth } from "@/providers/auth-context"
+import type { TransactionDraft } from "@/providers/transaction-form-context"
 import { cn } from "@/lib/utils"
 import type { Transaction, TransactionType } from "@/types"
 
@@ -40,6 +41,8 @@ interface TransactionFormProps {
   transaction?: Transaction | null
   /** Initial type for a new transaction (e.g. "transfer" from the Wallets page) */
   initialType?: TransactionType
+  /** Starting values for a new transaction */
+  draft?: TransactionDraft
   onDone: () => void
 }
 
@@ -79,7 +82,7 @@ interface TransactionFieldsProps extends TransactionFormProps {
   storedParts: Transaction[] | null
 }
 
-function TransactionFields({ transaction, initialType, onDone, storedParts }: TransactionFieldsProps) {
+function TransactionFields({ transaction, initialType, draft, onDone, storedParts }: TransactionFieldsProps) {
   const { data: allCategories = [] } = useCategories()
   const { data: wallets = [] } = useWallets()
   const { data: members = [] } = useMembers()
@@ -97,9 +100,9 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
     transaction?.type ?? initialType ?? "expense"
   )
   const [amount, setAmountState] = useState(
-    storedParts ? storedParts.reduce((s, p) => s + p.amount, 0) : (transaction?.amount ?? 0)
+    storedParts ? storedParts.reduce((s, p) => s + p.amount, 0) : (transaction?.amount ?? draft?.amount ?? 0)
   )
-  const [date, setDateState] = useState(transaction?.date ?? todayWib())
+  const [date, setDateState] = useState(transaction?.date ?? draft?.date ?? todayWib())
   const [categoryId, setCategoryIdState] = useState<string | null>(transaction?.category_id ?? null)
   const [splitting, setSplitting] = useState(Boolean(storedParts && storedParts.length > 1))
   const [parts, setPartsState] = useState<SplitPartDraft[]>(
@@ -109,7 +112,7 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
   )
   const [selectedWalletId, setWalletIdState] = useState<string | null>(transaction?.wallet_id ?? null)
   const [toWalletId, setToWalletIdState] = useState<string | null>(transaction?.to_wallet_id ?? null)
-  const [note, setNote] = useState(transaction?.note ?? "")
+  const [note, setNote] = useState(transaction?.note ?? draft?.note ?? "")
   const [selectedRecorder, setRecorder] = useState<string | null | undefined>(
     transaction ? transaction.recorded_by : undefined
   )
@@ -226,6 +229,7 @@ function TransactionFields({ transaction, initialType, onDone, storedParts }: Tr
       to_wallet_id: type === "transfer" ? toWalletId : null,
       note: note.trim() || null,
       recorded_by: recorder,
+      ...(draft && type === "expense" && { shopping_list_id: draft.shoppingListId }),
     }
     const afterSave = (message: string) => {
       if (recorder) setLastMember(recorder)

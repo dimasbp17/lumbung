@@ -77,7 +77,10 @@ export interface Transaction {
   created_at: string
 }
 
-export type NewTransaction = Omit<Transaction, "id" | "created_at" | "split_id" | "loan_id" | "recurring_id">
+export type NewTransaction = Omit<Transaction, "id" | "created_at" | "split_id" | "loan_id" | "recurring_id"> & {
+  /** Set when it pays for a shopping list; left out otherwise, so an update keeps the stored link */
+  shopping_list_id?: string
+}
 
 // ---------------------------------------------------------------------------
 // Phase 2

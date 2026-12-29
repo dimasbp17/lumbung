@@ -10,6 +10,7 @@ import { ShareListButton } from "@/components/shopping/share-list-button"
 import { ShoppingItemForm } from "@/components/shopping/shopping-item-form"
 import { ShoppingItemRow } from "@/components/shopping/shopping-item-row"
 import { ShoppingListForm } from "@/components/shopping/shopping-list-form"
+import { ShoppingPayment } from "@/components/shopping/shopping-payment"
 import { ShoppingQuickAdd } from "@/components/shopping/shopping-quick-add"
 import { ShoppingSummary } from "@/components/shopping/shopping-summary"
 import { Button } from "@/components/ui/button"
@@ -110,14 +111,14 @@ function ShoppingListContent({ list }: { list: ShoppingListWithItems }) {
       <div className="space-y-5">
         <ShoppingQuickAdd listId={list.id} />
 
-        {items.length === 0 ? (
-          <EmptyState
-            icon={ShoppingBasket}
-            title="Belum ada barang"
-            description="Tulis barang pertama di kolom di atas."
-          />
-        ) : (
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          {items.length === 0 ? (
+            <EmptyState
+              icon={ShoppingBasket}
+              title="Belum ada barang"
+              description="Tulis barang pertama di kolom di atas."
+            />
+          ) : (
             <div className="space-y-3">
               <ul aria-label={`Barang di ${list.title}`} className="surface space-y-0.5 p-2">
                 {items.map((item) => (
@@ -135,9 +136,12 @@ function ShoppingListContent({ list }: { list: ShoppingListWithItems }) {
                 </Button>
               )}
             </div>
-            <ShoppingSummary items={items} />
+          )}
+          <div className="space-y-4">
+            {items.length > 0 && <ShoppingSummary items={items} />}
+            <ShoppingPayment list={list} />
           </div>
-        )}
+        </div>
       </div>
 
       <ResponsiveSheet

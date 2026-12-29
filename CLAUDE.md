@@ -57,6 +57,7 @@ Kolom `user_id` di tabel data **bukan** id login, melainkan id akun keluarga (id
 
 - **Split:** beberapa baris transaksi biasa dengan `split_id` yang sama, disimpan bersamaan lewat RPC `save_transaction_group`.
 - **Cicilan:** satu `loans` memiliki satu `recurring_transactions`. Trigger menghitung ulang jatuh temponya dari jumlah transaksi ber-`loan_id`.
+- **Daftar belanja:** `transactions.shopping_list_id` menautkan pengeluaran ke daftarnya. Total dibayar selalu dijumlah dari transaksi, tidak disimpan di daftar.
 - **Tagihan rutin:** tidak pernah tercatat otomatis; user menekan Catat, yang memanggil `record_recurring_transaction`.
 
 ### Offline

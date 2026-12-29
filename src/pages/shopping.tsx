@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { ShoppingListCard } from "@/components/shopping/shopping-list-card"
 import { ShoppingListForm } from "@/components/shopping/shopping-list-form"
 import { Button } from "@/components/ui/button"
-import { useShoppingLists } from "@/hooks/use-shopping"
+import { useShoppingLists, useShoppingTransactions } from "@/hooks/use-shopping"
 import { errorMessage } from "@/lib/error"
 import { todayWib } from "@/lib/format"
 import type { ShoppingList } from "@/types"
@@ -25,6 +25,7 @@ function byRelevance(today: string) {
 export function ShoppingPage() {
   const navigate = useNavigate()
   const { data: lists, isPending, error } = useShoppingLists()
+  const { data: payments = [] } = useShoppingTransactions()
   const [open, setOpen] = useState(false)
   const [formKey, setFormKey] = useState(0)
 
@@ -59,7 +60,10 @@ export function ShoppingPage() {
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[...lists].sort(byRelevance(todayWib())).map((list) => (
             <li key={list.id}>
-              <ShoppingListCard list={list} />
+              <ShoppingListCard
+                list={list}
+                paid={payments.reduce((s, t) => (t.shopping_list_id === list.id ? s + t.amount : s), 0)}
+              />
             </li>
           ))}
         </ul>

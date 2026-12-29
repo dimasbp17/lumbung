@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { normalizeTransactions, TRANSACTION_COLUMNS } from "@/hooks/use-transactions"
 import { fetchAllPages } from "@/lib/fetch-all"
 import { supabase } from "@/lib/supabase"
-import type { ShoppingItem, ShoppingList, ShoppingListWithItems } from "@/types"
+import type { ShoppingItem, ShoppingList, ShoppingListWithItems, Transaction } from "@/types"
 
 const QUERY_KEY = ["shopping-lists"] as const
 const TOGGLE_KEY = ["toggle-shopping-item"] as const
@@ -34,6 +35,32 @@ export function useShoppingLists() {
     // The copy kept on the device for offline use can miss the last few ticks,
     // so it is only a placeholder until the server answers.
     refetchOnMount: "always",
+  })
+}
+
+export type ShoppingTransaction = Transaction & { shopping_list_id: string }
+
+/**
+ * Expenses linked to a shopping list. The key starts with "transactions", so
+ * every change made on the Transaksi page reloads it as well.
+ */
+export function useShoppingTransactions() {
+  return useQuery({
+    queryKey: ["transactions", "shopping"],
+    queryFn: async () => {
+      const rows = await fetchAllPages<ShoppingTransaction>((from, to) =>
+        supabase
+          .from("transactions")
+          .select(`${TRANSACTION_COLUMNS}, shopping_list_id`)
+          .not("shopping_list_id", "is", null)
+          .eq("type", "expense")
+          .order("date")
+          .order("id")
+          .range(from, to)
+          .returns<ShoppingTransaction[]>()
+      )
+      return normalizeTransactions(rows) as ShoppingTransaction[]
+    },
   })
 }
 

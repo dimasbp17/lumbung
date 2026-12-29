@@ -5,7 +5,8 @@ import { ProgressBar } from "@/components/common/progress-bar"
 import { formatRupiah, shoppingDateLabel } from "@/lib/format"
 import type { ShoppingListWithItems } from "@/types"
 
-export function ShoppingListCard({ list }: { list: ShoppingListWithItems }) {
+/** `paid`: total of the transactions linked to the list, 0 when none. */
+export function ShoppingListCard({ list, paid }: { list: ShoppingListWithItems; paid: number }) {
   const count = list.items.length
   const checked = list.items.filter((i) => i.is_checked).length
   const total = list.items.reduce((s, i) => s + (i.price ?? 0), 0)
@@ -27,10 +28,16 @@ export function ShoppingListCard({ list }: { list: ShoppingListWithItems }) {
           <span className="text-muted-foreground">
             {count === 0 ? "Belum ada barang" : `${checked} dari ${count} sudah dibeli`}
           </span>
-          {total > 0 && <span className="font-medium">{formatRupiah(total)}</span>}
+          {total > 0 && <span className="text-muted-foreground">Perkiraan {formatRupiah(total)}</span>}
         </span>
         {count > 0 && (
           <ProgressBar value={checked / count} label="Barang yang sudah dibeli" className="h-1.5" />
+        )}
+        {paid > 0 && (
+          <span className="flex justify-between gap-3 text-sm font-medium tabular-nums">
+            <span>Dibayar</span>
+            {formatRupiah(paid)}
+          </span>
         )}
       </span>
     </Link>

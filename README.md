@@ -36,6 +36,7 @@ Pilih salah satu:
    menambah tabel daftar belanja; jalankan sebelum memakai versi ini, karena **Unduh cadangan**
    juga membaca tabel tersebut. `20261229010000_shopping_lists.sql` membagi daftar belanja menjadi
    beberapa daftar berjudul dan bertanggal; barang lama masuk ke daftar "Belanja" per tanggal dibuatnya.
+   `20261229020000_shopping_transactions.sql` menautkan transaksi ke daftar belanja.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -227,7 +228,10 @@ cukup daftar akun baru.
   di tempatnya. **Hapus yang sudah dibeli** membersihkan semua yang tercoret di daftar itu
 - **Bagikan** mengirim tautan satu daftar lewat WhatsApp atau **Salin tautan**. Hanya login dari
   keluarga yang sama yang melihat daftarnya; yang belum masuk diminta login lalu langsung diarahkan ke sana
-- Hanya catatan: tidak mengubah saldo dompet, anggaran, atau laporan, dan tidak masuk log aktivitas
+- **Catat total belanja** membuka form transaksi yang sudah terisi (total, tanggal, judul) dan menautkan
+  hasilnya ke daftar lewat `transactions.shopping_list_id`. Total dibayar dibaca langsung dari transaksi,
+  jadi mengubah atau menghapusnya di `/transaksi` langsung terlihat. Menghapus daftar tidak menghapus transaksinya
+- Mencentang barang tidak mengubah saldo dompet, anggaran, atau laporan, dan tidak masuk log aktivitas
   (agar perubahan keuangan tidak tenggelam oleh centangan). Ikut di dalam cadangan data
 - Daftar yang terakhir dimuat tetap bisa dibaca saat offline; menambah, mengubah, dan mencentang butuh koneksi
 

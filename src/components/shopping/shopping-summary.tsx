@@ -36,10 +36,9 @@ export function ShoppingSummary({ items }: { items: ShoppingItem[] }) {
         </dl>
       )}
 
-      <p className="text-sm text-muted-foreground">
-        {total > 0 && unpriced > 0 && `${unpriced} barang belum diberi harga. `}
-        Daftar ini tidak mengubah saldo dompet. Setelah membayar, catat belanjanya sebagai transaksi.
-      </p>
+      {total > 0 && unpriced > 0 && (
+        <p className="text-sm text-muted-foreground">{unpriced} barang belum diberi harga.</p>
+      )}
     </section>
   )
 }
