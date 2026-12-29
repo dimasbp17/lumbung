@@ -1,26 +1,35 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { fetchAllPages } from "@/lib/fetch-all"
 import { supabase } from "@/lib/supabase"
-import type { ShoppingItem } from "@/types"
+import type { ShoppingItem, ShoppingList, ShoppingListWithItems } from "@/types"
 
-const QUERY_KEY = ["shopping-items"] as const
+const QUERY_KEY = ["shopping-lists"] as const
 const TOGGLE_KEY = ["toggle-shopping-item"] as const
 
 // Ticks are sent one at a time, in the order they were made; clearing the
 // ticked items waits for them, so it never works from a half-sent list.
 const CHECK_SCOPE = { id: "shopping-check" }
 
-export function useShoppingItems() {
+/** Every list with its items, so a list opened before can be read offline. */
+export function useShoppingLists() {
   return useQuery({
     queryKey: QUERY_KEY,
-    queryFn: async (): Promise<ShoppingItem[]> => {
-      const { data, error } = await supabase
-        .from("shopping_items")
-        .select("id, name, quantity, price, is_checked, created_at")
-        .order("created_at")
-        .order("id")
-      if (error) throw error
-      return data.map((i) => ({ ...i, price: i.price === null ? null : Number(i.price) }))
+    queryFn: async (): Promise<ShoppingListWithItems[]> => {
+      const lists = await fetchAllPages<ShoppingListWithItems>((from, to) =>
+        supabase
+          .from("shopping_lists")
+          .select("id, title, date, created_at, items:shopping_items(id, list_id, name, quantity, price, is_checked, created_at)")
+          .order("created_at")
+          .order("id")
+          .order("created_at", { referencedTable: "items" })
+          .order("id", { referencedTable: "items" })
+          .range(from, to)
+      )
+      return lists.map((l) => ({
+        ...l,
+        items: l.items.map((i) => ({ ...i, price: i.price === null ? null : Number(i.price) })),
+      }))
     },
     // The copy kept on the device for offline use can miss the last few ticks,
     // so it is only a placeholder until the server answers.
@@ -29,10 +38,10 @@ export function useShoppingItems() {
 }
 
 /**
- * Reloads the list, unless ticks are still on their way: a reload now would
- * briefly undo them on screen. The last tick reloads the list itself.
+ * Reloads the lists, unless ticks are still on their way: a reload now would
+ * briefly undo them on screen. The last tick reloads the lists itself.
  */
-function useRefreshItems() {
+function useRefreshLists() {
   const qc = useQueryClient()
   return () => {
     if (qc.isMutating({ mutationKey: TOGGLE_KEY }) > 0) return
@@ -40,15 +49,62 @@ function useRefreshItems() {
   }
 }
 
-export type ShoppingItemInput = Pick<ShoppingItem, "name" | "quantity" | "price"> & { id?: string }
+type ShoppingListValues = Pick<ShoppingList, "title" | "date">
 
-export function useSaveShoppingItem() {
-  const refresh = useRefreshItems()
+/** Creates a list and returns its id. */
+export function useCreateShoppingList() {
+  const refresh = useRefreshLists()
   return useMutation({
-    mutationFn: async ({ id, ...values }: ShoppingItemInput) => {
-      const { error } = id
-        ? await supabase.from("shopping_items").update(values).eq("id", id)
-        : await supabase.from("shopping_items").insert(values)
+    mutationFn: async (values: ShoppingListValues): Promise<string> => {
+      const { data, error } = await supabase.from("shopping_lists").insert(values).select("id").single()
+      if (error) throw error
+      return data.id
+    },
+    onSuccess: refresh,
+  })
+}
+
+export function useUpdateShoppingList() {
+  const refresh = useRefreshLists()
+  return useMutation({
+    mutationFn: async ({ id, ...values }: ShoppingListValues & { id: string }) => {
+      const { error } = await supabase.from("shopping_lists").update(values).eq("id", id)
+      if (error) throw error
+    },
+    onSuccess: refresh,
+  })
+}
+
+/** Deletes a list together with its items. */
+export function useDeleteShoppingList() {
+  const refresh = useRefreshLists()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("shopping_lists").delete().eq("id", id)
+      if (error) throw error
+    },
+    onSuccess: refresh,
+  })
+}
+
+type ShoppingItemValues = Pick<ShoppingItem, "name" | "quantity" | "price">
+
+export function useAddShoppingItem() {
+  const refresh = useRefreshLists()
+  return useMutation({
+    mutationFn: async (values: Pick<ShoppingItem, "list_id" | "name">) => {
+      const { error } = await supabase.from("shopping_items").insert(values)
+      if (error) throw error
+    },
+    onSuccess: refresh,
+  })
+}
+
+export function useUpdateShoppingItem() {
+  const refresh = useRefreshLists()
+  return useMutation({
+    mutationFn: async ({ id, ...values }: ShoppingItemValues & { id: string }) => {
+      const { error } = await supabase.from("shopping_items").update(values).eq("id", id)
       if (error) throw error
     },
     onSuccess: refresh,
@@ -59,8 +115,11 @@ export function useSaveShoppingItem() {
 export function useToggleShoppingItem() {
   const qc = useQueryClient()
   const setChecked = (id: string, isChecked: boolean) =>
-    qc.setQueryData<ShoppingItem[]>(QUERY_KEY, (items) =>
-      items?.map((i) => (i.id === id ? { ...i, is_checked: isChecked } : i))
+    qc.setQueryData<ShoppingListWithItems[]>(QUERY_KEY, (lists) =>
+      lists?.map((l) => ({
+        ...l,
+        items: l.items.map((i) => (i.id === id ? { ...i, is_checked: isChecked } : i)),
+      }))
     )
 
   return useMutation({
@@ -83,7 +142,7 @@ export function useToggleShoppingItem() {
 }
 
 export function useDeleteShoppingItem() {
-  const refresh = useRefreshItems()
+  const refresh = useRefreshLists()
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("shopping_items").delete().eq("id", id)
@@ -93,12 +152,17 @@ export function useDeleteShoppingItem() {
   })
 }
 
+/** Deletes the ticked items of one list. */
 export function useClearCheckedItems() {
-  const refresh = useRefreshItems()
+  const refresh = useRefreshLists()
   return useMutation({
     scope: CHECK_SCOPE,
-    mutationFn: async () => {
-      const { error } = await supabase.from("shopping_items").delete().eq("is_checked", true)
+    mutationFn: async (listId: string) => {
+      const { error } = await supabase
+        .from("shopping_items")
+        .delete()
+        .eq("list_id", listId)
+        .eq("is_checked", true)
       if (error) throw error
     },
     onSuccess: refresh,

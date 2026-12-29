@@ -21,11 +21,11 @@ export const queryClient = new QueryClient({
 
 /**
  * What the transaction form needs to open without a connection: categories,
- * wallets, members, settings, and the family account. The shopping list is kept
- * too, so it can be read in a store without a signal. Saved on the device and
+ * wallets, members, settings, and the family account. The shopping lists are kept
+ * too, so they can be read in a store without a signal. Saved on the device and
  * restored on the next start; everything else is always loaded fresh.
  */
-const OFFLINE_KEYS = new Set(["categories", "wallets", "members", "settings", "household", "shopping-items"])
+const OFFLINE_KEYS = new Set(["categories", "wallets", "members", "settings", "household", "shopping-lists"])
 
 const OFFLINE_CACHE_KEY = "lumbung:offline-cache"
 

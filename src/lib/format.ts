@@ -104,3 +104,8 @@ export function relativeDateLabel(iso: string): string {
   if (iso === addDays(today, -1)) return "Kemarin"
   return formatLongDate(iso)
 }
+
+/** Like relativeDateLabel, plus "Besok" because shopping is planned ahead. */
+export function shoppingDateLabel(iso: string): string {
+  return iso === addDays(todayWib(), 1) ? "Besok" : relativeDateLabel(iso)
+}

@@ -30,7 +30,8 @@ const TABLES = {
     "id, name, kind, lender, installment_amount, term_months, first_due_date, paid_before, wallet_id, category_id, note, created_at",
   assets: "id, name, kind, note, created_at",
   asset_values: "id, asset_id, value, date, created_at",
-  shopping_items: "id, name, quantity, price, is_checked, created_at",
+  shopping_lists: "id, title, date, created_at",
+  shopping_items: "id, list_id, name, quantity, price, is_checked, created_at",
 } as const
 
 type TableName = keyof typeof TABLES

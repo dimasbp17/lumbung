@@ -53,6 +53,12 @@ const pages: Record<string, PageMeta> = {
   },
 }
 
+/** /belanja/:id; the list's own title is shown on the page. */
+const shoppingListPage: PageMeta = {
+  title: "Daftar belanja",
+  back: { to: "/belanja", label: "Semua daftar belanja" },
+}
+
 function ProfileMenu() {
   const navigate = useNavigate()
   const { session, signOut } = useAuth()
@@ -135,7 +141,7 @@ function ProfileMenu() {
 export function TopBar() {
   const { pathname } = useLocation()
   const path = pathname.replace(/\/+$/, "") || "/"
-  const page = pages[path]
+  const page = pages[path] ?? (path.startsWith("/belanja/") ? shoppingListPage : undefined)
   const scrolled = useScrolled()
   const { data: members = [] } = useMembers()
   const { memberId } = useLastMember()

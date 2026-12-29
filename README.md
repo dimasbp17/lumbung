@@ -34,7 +34,8 @@ Pilih salah satu:
    transaksi, cicilan, aset, dan riwayat kekayaan bersih; transaksi lama yang dulu dicatat dari
    tagihan rutin otomatis ditautkan ke tagihannya. Migrasi `20261229000000_shopping_items.sql`
    menambah tabel daftar belanja; jalankan sebelum memakai versi ini, karena **Unduh cadangan**
-   juga membaca tabel tersebut.
+   juga membaca tabel tersebut. `20261229010000_shopping_lists.sql` membagi daftar belanja menjadi
+   beberapa daftar berjudul dan bertanggal; barang lama masuk ke daftar "Belanja" per tanggal dibuatnya.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -220,14 +221,15 @@ cukup daftar akun baru.
 
 ### ✅ Daftar belanja
 
-- **Daftar belanja** (`/belanja`): satu daftar bersama untuk sekeluarga. Tambah barang dengan mengetik
-  namanya; jumlah dan total harga opsional lewat tombol ubah. Barang yang dicentang tercoret dan tetap
-  di tempatnya. **Hapus yang sudah dibeli** membersihkan semua yang tercoret sekaligus
-- **Bagikan** mengirim tautan `/belanja` lewat WhatsApp atau **Salin tautan**. Hanya login dari
+- **Daftar belanja** (`/belanja`): beberapa daftar, masing-masing dengan judul dan tanggal, dipakai bersama
+  sekeluarga; satu tanggal bisa punya beberapa daftar. Urutannya hari ini, yang akan datang, lalu yang
+  sudah lewat. Buka sebuah daftar (`/belanja/:id`) untuk menambah barang dengan mengetik namanya; jumlah dan total harga opsional lewat tombol ubah. Barang yang dicentang tercoret dan tetap
+  di tempatnya. **Hapus yang sudah dibeli** membersihkan semua yang tercoret di daftar itu
+- **Bagikan** mengirim tautan satu daftar lewat WhatsApp atau **Salin tautan**. Hanya login dari
   keluarga yang sama yang melihat daftarnya; yang belum masuk diminta login lalu langsung diarahkan ke sana
 - Hanya catatan: tidak mengubah saldo dompet, anggaran, atau laporan, dan tidak masuk log aktivitas
   (agar perubahan keuangan tidak tenggelam oleh centangan). Ikut di dalam cadangan data
-- Daftar terakhir tetap bisa dibaca saat offline; menambah, mengubah, dan mencentang butuh koneksi
+- Daftar yang terakhir dimuat tetap bisa dibaca saat offline; menambah, mengubah, dan mencentang butuh koneksi
 
 ---
 

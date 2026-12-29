@@ -292,8 +292,21 @@ export interface NetWorthPoint {
 // Shopping list
 // ---------------------------------------------------------------------------
 
+export interface ShoppingList {
+  id: string
+  title: string
+  /** Planned shopping date, "YYYY-MM-DD" */
+  date: string
+  created_at: string
+}
+
+export interface ShoppingListWithItems extends ShoppingList {
+  items: ShoppingItem[]
+}
+
 export interface ShoppingItem {
   id: string
+  list_id: string
   name: string
   /** Free text, e.g. "2 kg" */
   quantity: string | null

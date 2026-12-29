@@ -7,7 +7,7 @@ import { ConfirmDelete } from "@/components/common/confirm-delete"
 import { Field } from "@/components/common/field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useDeleteShoppingItem, useSaveShoppingItem } from "@/hooks/use-shopping"
+import { useDeleteShoppingItem, useUpdateShoppingItem } from "@/hooks/use-shopping"
 import { errorMessage } from "@/lib/error"
 import type { ShoppingItem } from "@/types"
 
@@ -17,7 +17,7 @@ interface ShoppingItemFormProps {
 }
 
 export function ShoppingItemForm({ item, onDone }: ShoppingItemFormProps) {
-  const save = useSaveShoppingItem()
+  const save = useUpdateShoppingItem()
   const remove = useDeleteShoppingItem()
   const [name, setName] = useState(item.name)
   const [quantity, setQuantity] = useState(item.quantity ?? "")
@@ -109,7 +109,7 @@ export function ShoppingItemForm({ item, onDone }: ShoppingItemFormProps) {
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title={`Hapus "${item.name}"?`}
-        description="Barang ini hilang dari daftar belanja semua anggota keluarga."
+        description="Barang ini hilang dari daftar ini untuk semua anggota keluarga."
         onConfirm={handleDelete}
         pending={remove.isPending}
       />

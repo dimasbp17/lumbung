@@ -45,7 +45,7 @@ export const navSections: NavSection[] = [
     items: [
       { to: "/anggaran", label: "Anggaran", icon: Target, description: "Batas belanja per kategori" },
       { to: "/tabungan", label: "Tabungan", icon: PiggyBank, description: "Tujuan dan setoran tabungan" },
-      { to: "/belanja", label: "Daftar belanja", icon: ShoppingBasket, description: "Barang yang mau dibeli, tinggal dicentang" },
+      { to: "/belanja", label: "Daftar belanja", icon: ShoppingBasket, description: "Barang yang mau dibeli, per judul dan tanggal" },
       { to: "/proyeksi", label: "Proyeksi", icon: TrendingUp, description: "Perkiraan saldo sampai gajian" },
     ],
   },

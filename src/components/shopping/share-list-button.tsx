@@ -8,14 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { ShoppingList } from "@/types"
 
 /**
- * Sends a link to this page. It opens the list only for logins of the same
- * household; anyone else is asked to sign in and sees their own list.
+ * Sends a link to this list. It opens only for logins of the same household;
+ * other accounts are told that the list was not found.
  */
-export function ShareListButton() {
-  const link = `${window.location.origin}/belanja`
-  const whatsAppUrl = `https://wa.me/?text=${encodeURIComponent(`Daftar belanja kita di Lumbung: ${link}`)}`
+export function ShareListButton({ list }: { list: ShoppingList }) {
+  const link = `${window.location.origin}/belanja/${list.id}`
+  const whatsAppUrl = `https://wa.me/?text=${encodeURIComponent(`Daftar belanja "${list.title}" di Lumbung: ${link}`)}`
 
   const copy = async () => {
     try {

@@ -5,12 +5,12 @@ import { toast } from "sonner"
 import { Field } from "@/components/common/field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { useSaveShoppingItem } from "@/hooks/use-shopping"
+import { useAddShoppingItem } from "@/hooks/use-shopping"
 import { errorMessage } from "@/lib/error"
 
 /** One-line form that keeps the focus, so several items can be typed in a row. */
-export function ShoppingQuickAdd() {
-  const save = useSaveShoppingItem()
+export function ShoppingQuickAdd({ listId }: { listId: string }) {
+  const save = useAddShoppingItem()
   const inputRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState("")
   const [error, setError] = useState<string>()
@@ -26,7 +26,7 @@ export function ShoppingQuickAdd() {
     // Emptied before saving so the next item can be typed meanwhile.
     setName("")
     try {
-      await save.mutateAsync({ name: value, quantity: null, price: null })
+      await save.mutateAsync({ list_id: listId, name: value })
     } catch (err) {
       setName((current) => current || value)
       toast.error(`"${value}" belum tersimpan. ${errorMessage(err)}`)
