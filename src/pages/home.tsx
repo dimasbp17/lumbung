@@ -6,6 +6,7 @@ import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
 import { BalancePanel } from "@/components/home/balance-panel"
 import { BudgetSummary } from "@/components/home/budget-summary"
 import { CategoryChart } from "@/components/home/category-chart"
+import { MonthlyExpenses } from "@/components/home/monthly-expenses"
 import { PeriodPanel } from "@/components/home/period-panel"
 import { ProjectionSummary } from "@/components/home/projection-summary"
 import type { PacePoint } from "@/components/home/spending-pace-chart"
@@ -200,6 +201,8 @@ export function HomePage() {
               )}
             </CardContent>
           </Card>
+
+          <MonthlyExpenses className="order-4" />
         </div>
 
         <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-6">
