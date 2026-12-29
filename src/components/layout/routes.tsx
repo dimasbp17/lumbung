@@ -26,7 +26,12 @@ export function ProtectedRoute() {
 /** Guests only (signed out): sign in, sign up, forgot password. */
 export function GuestRoute() {
   const { session, isLoading } = useAuth()
+  const location = useLocation()
   if (isLoading) return <SplashScreen />
-  if (session) return <Navigate to="/beranda" replace />
+  if (session) {
+    // Back to the page that asked for the login, e.g. a shared link to /belanja.
+    const from = (location.state as { from?: string } | null)?.from
+    return <Navigate to={from ?? "/beranda"} replace />
+  }
   return <Outlet />
 }
