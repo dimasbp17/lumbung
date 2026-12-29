@@ -23,6 +23,7 @@ import { RecurringPage } from "@/pages/recurring"
 import { ReportsPage } from "@/pages/reports"
 import { SavingsPage } from "@/pages/savings"
 import { SettingsPage } from "@/pages/settings"
+import { ShoppingPage } from "@/pages/shopping"
 import { TransactionsPage } from "@/pages/transactions"
 import { WalletsPage } from "@/pages/wallets"
 import { TransactionFormProvider } from "@/providers/transaction-form-provider"
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="dompet" element={<WalletsPage />} />
           <Route path="anggaran" element={<BudgetsPage />} />
           <Route path="tabungan" element={<SavingsPage />} />
+          <Route path="belanja" element={<ShoppingPage />} />
           <Route path="tagihan" element={<RecurringPage />} />
           <Route path="cicilan" element={<LoansPage />} />
           <Route path="utang" element={<DebtsPage />} />

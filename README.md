@@ -32,7 +32,9 @@ Pilih salah satu:
    keluarga; data lama tetap utuh dan setiap akun yang sudah ada otomatis menjadi pemilik
    keluarganya sendiri. Migrasi Fase 5 (`20261211020000_phase5_planning.sql`) menambah split
    transaksi, cicilan, aset, dan riwayat kekayaan bersih; transaksi lama yang dulu dicatat dari
-   tagihan rutin otomatis ditautkan ke tagihannya.
+   tagihan rutin otomatis ditautkan ke tagihannya. Migrasi `20261229000000_shopping_items.sql`
+   menambah tabel daftar belanja; jalankan sebelum memakai versi ini, karena **Unduh cadangan**
+   juga membaca tabel tersebut.
 
    > **Sudah pernah menjalankan migrasi lama (nama tabel berbahasa Indonesia)?**
    > Skema sudah diganti ke nama berbahasa Inggris dan **semua data aplikasi ikut terhapus**.
@@ -216,6 +218,17 @@ cukup daftar akun baru.
   saran pengurangan belanja per hari; angka belanja harian bisa diubah untuk mencoba skenario.
   Ringkasannya tampil di Beranda
 
+### ✅ Daftar belanja
+
+- **Daftar belanja** (`/belanja`): satu daftar bersama untuk sekeluarga. Tambah barang dengan mengetik
+  namanya; jumlah dan total harga opsional lewat tombol ubah. Barang yang dicentang tercoret dan tetap
+  di tempatnya. **Hapus yang sudah dibeli** membersihkan semua yang tercoret sekaligus
+- **Bagikan** mengirim tautan `/belanja` lewat WhatsApp atau **Salin tautan**. Hanya login dari
+  keluarga yang sama yang melihat daftarnya; yang belum masuk diminta login lalu langsung diarahkan ke sana
+- Hanya catatan: tidak mengubah saldo dompet, anggaran, atau laporan, dan tidak masuk log aktivitas
+  (agar perubahan keuangan tidak tenggelam oleh centangan). Ikut di dalam cadangan data
+- Daftar terakhir tetap bisa dibaca saat offline; menambah, mengubah, dan mencentang butuh koneksi
+
 ---
 
 ## Catatan teknis
@@ -349,6 +362,7 @@ src/
     settings/           kartu login keluarga, pengingat tagihan, cadangan data
     loans/              form dan detail cicilan
     assets/             form, detail, dan pembaruan nilai aset
+    shopping/           form tambah, baris, ubah, dan ringkasan daftar belanja
     planning/           grafik kekayaan bersih dan proyeksi arus kas
     pwa/                kartu pasang aplikasi, banner offline & antrean, prompt pembaruan
     budgets/ savings/ recurring/ debts/
@@ -358,7 +372,7 @@ src/
                         kunci localStorage, laporan, ekspor (CSV/Excel/PDF), cadangan, PIN,
                         foto struk, teks log aktivitas, antrean offline, push, undangan,
                         proyeksi arus kas
-  pages/                landing, home, transactions, budgets, savings, recurring, loans, debts,
+  pages/                landing, home, transactions, budgets, savings, shopping, recurring, loans, debts,
                         projection, reports, net-worth, activity,
                         more, wallets, settings, categories, join, auth/*
   providers/            auth, tema, form transaksi global

@@ -287,3 +287,18 @@ export interface NetWorthPoint {
   /** wallets + savings + assets + receivables − payables − loans */
   total: number
 }
+
+// ---------------------------------------------------------------------------
+// Shopping list
+// ---------------------------------------------------------------------------
+
+export interface ShoppingItem {
+  id: string
+  name: string
+  /** Free text, e.g. "2 kg" */
+  quantity: string | null
+  /** Rupiah for the whole line, not per unit */
+  price: number | null
+  is_checked: boolean
+  created_at: string
+}

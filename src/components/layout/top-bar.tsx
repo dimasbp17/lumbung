@@ -36,6 +36,7 @@ const pages: Record<string, PageMeta> = {
   "/dompet": { title: "Dompet" },
   "/anggaran": { title: "Anggaran", back: backToMore },
   "/tabungan": { title: "Tujuan tabungan", back: backToMore },
+  "/belanja": { title: "Daftar belanja", back: backToMore },
   "/tagihan": { title: "Tagihan rutin", back: backToMore },
   "/cicilan": { title: "Cicilan", back: backToMore },
   "/utang": { title: "Utang-piutang", back: backToMore },

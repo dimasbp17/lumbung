@@ -13,6 +13,7 @@ export const USER_GUIDE_CHAPTERS = [
   "Kategori",
   "Anggaran",
   "Tujuan tabungan",
+  "Daftar belanja",
   "Tagihan rutin",
   "Cicilan",
   "Utang-piutang",
