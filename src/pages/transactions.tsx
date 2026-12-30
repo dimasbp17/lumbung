@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useLookups } from "@/hooks/use-lookups"
 import { usePeriod } from "@/hooks/use-settings"
+import { useToday } from "@/hooks/use-today"
 import {
   SEARCH_LIMIT,
   summarizeTransactions,
@@ -46,6 +47,7 @@ function readStoredView(): ViewMode {
 }
 
 export function TransactionsPage() {
+  const today = useToday()
   const [offset, setOffset] = useState(0)
   const period = usePeriod(offset)
   const { openForm } = useTransactionForm()
@@ -102,6 +104,12 @@ export function TransactionsPage() {
   // Rows kept from the previous period would show this one's days as empty.
   const isPending = isFirstLoad || (isCalendarView && isPlaceholderData)
   const summary = summarizeTransactions(data)
+  // The running period counts up to today; earlier ones are shown in full.
+  const coveredEnd = today < period.end ? today : period.end
+  const coveredRange =
+    coveredEnd === period.start
+      ? formatShortDate(period.start)
+      : `${formatShortDate(period.start)} – ${formatShortDate(coveredEnd)}`
   const activeCount = countFilters(filters)
   const isFiltering = activeCount > 0 || Boolean(debouncedQuery)
 
@@ -195,6 +203,9 @@ export function TransactionsPage() {
           <div>
             <dt className="text-sm text-muted-foreground">Pengeluaran</dt>
             <dd className="font-semibold tabular-nums sm:text-xl">{formatRupiah(summary.expense)}</dd>
+            {filters.scope === "period" && (
+              <dd className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{coveredRange}</dd>
+            )}
           </div>
           <div className="col-span-2 flex items-baseline justify-between gap-3 border-t pt-3 sm:col-span-1 sm:block sm:border-t-0 sm:pt-0">
             <dt className="text-sm text-muted-foreground">Selisih</dt>
