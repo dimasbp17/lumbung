@@ -39,7 +39,9 @@ Tidak ada test runner. Verifikasi memakai typecheck dan lint. Untuk perubahan be
 - Kolom `bigint` bisa datang sebagai string, jadi hook mengubahnya dengan `Number(...)`.
 - Saldo dompet dihitung oleh view `wallet_balances`. Setiap mutasi yang menggerakkan uang harus meng-invalidate `["wallets"]`.
 - Supabase membatasi 1.000 baris per permintaan; pakai `fetchAllPages` bila totalnya harus lengkap.
+- `useTransactionSearch` hanya memuat 500 baris terbaru (`SEARCH_LIMIT`). Untuk tampilan yang totalnya harus lengkap, isi argumen `complete` dengan `true` (contoh: tampilan Kalender).
 - Galat ditampilkan lewat `errorMessage()` di `lib/error.ts`. Fungsi SQL yang pesannya ditujukan ke pengguna harus memakai `hint = 'user_message'`; tanpa itu pesannya bisa diganti teks umum.
+- `PeriodPanel` di Beranda juga dipakai contoh di landing page (`components/landing/hero-demo.tsx`), jadi perubahannya bisa ikut mengubah landing page.
 
 ### Keluarga dan keamanan
 
@@ -51,7 +53,9 @@ Kolom `user_id` di tabel data **bukan** id login, melainkan id akun keluarga (id
 
 - Nominal selalu bilangan bulat Rupiah.
 - Tanggal adalah string `YYYY-MM-DD`. "Hari ini" berarti WIB: pakai `todayWib()` dan pembantu lain di `lib/format.ts`, bukan `new Date()` langsung.
+- Komponen yang terus menampilkan "hari ini" memakai hook `useToday()` agar tanggalnya berganti sendiri saat lewat tengah malam; `todayWib()` untuk perhitungan sekali jalan.
 - "Bulan" berarti periode yang dimulai pada tanggal pilihan user (1 sampai 28), dihitung oleh `getPeriod()` di `lib/period.ts`.
+- Tanggal gajian dianggap sama dengan hari pertama periode; tidak ada pengaturan terpisah.
 
 ### Transaksi yang berkelompok
 
