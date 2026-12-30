@@ -1,6 +1,6 @@
 import { TrendingDown, TrendingUp } from "lucide-react"
 
-import { formatRupiah } from "@/lib/format"
+import { dueLabel, formatRupiah, formatShortDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface PeriodPanelProps {
@@ -8,6 +8,8 @@ interface PeriodPanelProps {
   /** 1-based day of the period, and its length */
   day: number
   length: number
+  /** First day of the next period; left out while the period setting loads and in the landing page demo */
+  nextPayday?: string
   income: number
   expense: number
   /** Totals of the previous period up to the same day; null while loading */
@@ -41,7 +43,7 @@ function Delta({ current, previous, higherIsGood }: { current: number; previous:
  * carries a marker for today, so spending faster than time passes is visible
  * without reading a number.
  */
-export function PeriodPanel({ label, day, length, income, expense, previous, isPending }: PeriodPanelProps) {
+export function PeriodPanel({ label, day, length, nextPayday, income, expense, previous, isPending }: PeriodPanelProps) {
   const net = income - expense
   const over = net < 0
   const used = income > 0 ? expense / income : 0
@@ -108,7 +110,17 @@ export function PeriodPanel({ label, day, length, income, expense, previous, isP
           </p>
         ))}
 
-      <dl className="mt-auto grid grid-cols-2 gap-4 border-t pt-4">
+      {nextPayday && (
+        <div className="mt-auto flex items-baseline justify-between gap-3 border-t pt-4">
+          {/* The period starts on payday, so its first day is payday itself. */}
+          <p className="text-sm text-muted-foreground">
+            {day === 1 ? "Hari ini gajian. Berikutnya" : "Gajian berikutnya"} {formatShortDate(nextPayday)}
+          </p>
+          <p className="shrink-0 font-semibold tabular-nums sm:text-lg">{dueLabel(nextPayday)}</p>
+        </div>
+      )}
+
+      <dl className={cn("grid grid-cols-2 gap-4 border-t pt-4", !nextPayday && "mt-auto")}>
         {[
           { title: "Pemasukan", value: income, before: previous?.income, higherIsGood: true },
           { title: "Pengeluaran", value: expense, before: previous?.expense, higherIsGood: false },

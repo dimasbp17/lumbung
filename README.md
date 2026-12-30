@@ -127,7 +127,7 @@ cukup daftar akun baru.
 - **Landing page** (`/`): contoh interaktif (catat belanja, sisa periode berubah) dan fitur dalam urutan satu periode; tombolnya berubah menjadi "Buka Beranda" jika sudah masuk
 - **Top bar**: judul halaman di kiri (salam dan tanggal di Beranda); menu profil di kanan (ganti profil perangkat, Pengaturan, Halaman depan, Keluar)
 - **Beranda** (`/beranda`): dasbor dengan total saldo dan dompet terbesar, sisa periode ini dengan
-  bilah pemakaian dan penanda hari ini, pemasukan dan pengeluaran (dibanding periode lalu sampai hari yang
+  bilah pemakaian dan penanda hari ini, hitungan mundur ke gajian (awal periode berikutnya), pemasukan dan pengeluaran (dibanding periode lalu sampai hari yang
   sama), 6 transaksi terakhir, grafik pengeluaran berjalan vs periode lalu, total
   pengeluaran per bulan (6 periode terakhir beserta rata-ratanya), dan pengeluaran per kategori
 - **Pengaturan**: format `Rp 1.500.000`, tanggal awal periode bulanan (1–28, misal tanggal gajian),

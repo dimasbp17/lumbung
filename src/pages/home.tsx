@@ -15,7 +15,8 @@ import { TransactionCard } from "@/components/transactions/transaction-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useLookups } from "@/hooks/use-lookups"
-import { usePeriod } from "@/hooks/use-settings"
+import { usePeriod, useSettings } from "@/hooks/use-settings"
+import { useToday } from "@/hooks/use-today"
 import {
   summarizeTransactions,
   useRecentTransactions,
@@ -23,7 +24,7 @@ import {
 } from "@/hooks/use-transactions"
 import { useWallets } from "@/hooks/use-wallets"
 import { errorMessage } from "@/lib/error"
-import { addDays, daysBetween, formatRupiah, todayWib } from "@/lib/format"
+import { addDays, daysBetween, formatRupiah } from "@/lib/format"
 import { useTransactionForm } from "@/providers/transaction-form-context"
 import type { Transaction } from "@/types"
 
@@ -79,6 +80,8 @@ function buildPace(
 }
 
 export function HomePage() {
+  const today = useToday()
+  const settings = useSettings()
   const period = usePeriod()
   const previousPeriod = usePeriod(-1)
   const { openForm } = useTransactionForm()
@@ -88,7 +91,6 @@ export function HomePage() {
   const previousTransactions = useTransactionsInRange(previousPeriod.start, previousPeriod.end)
   const recent = useRecentTransactions(6)
 
-  const today = todayWib()
   const periodLength = daysBetween(period.start, period.end) + 1
   const dayIndex = Math.min(Math.max(daysBetween(period.start, today), 0), periodLength - 1)
   // The same day of the previous period, for a like-for-like comparison.
@@ -116,6 +118,7 @@ export function HomePage() {
           label={period.label}
           day={dayIndex + 1}
           length={periodLength}
+          nextPayday={settings.data ? addDays(period.end, 1) : undefined}
           income={summary.income}
           expense={summary.expense}
           previous={previousTransactions.data ? { income: previousIncome, expense: previousExpense } : null}
