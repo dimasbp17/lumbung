@@ -263,7 +263,7 @@
     <li><span class="n">2</span><a href="#mulai">Memulai</a><span class="d">daftar, undangan, masuk, profil</span></li>
     <li><span class="n">3</span><a href="#tampilan">Berkeliling aplikasi</a><span class="d">beranda &amp; navigasi</span></li>
     <li><span class="n">4</span><a href="#transaksi">Mencatat transaksi</a><span class="d">pengeluaran, pemasukan, transfer</span></li>
-    <li><span class="n">5</span><a href="#cari">Melihat &amp; mencari transaksi</a><span class="d">per kategori, periode, pencarian, filter</span></li>
+    <li><span class="n">5</span><a href="#cari">Melihat &amp; mencari transaksi</a><span class="d">kategori, daftar, kalender, pencarian, filter</span></li>
     <li><span class="n">6</span><a href="#dompet">Dompet</a><span class="d">tunai, rekening, e-wallet</span></li>
     <li><span class="n">7</span><a href="#kategori">Kategori</a><span class="d">mengelompokkan transaksi</span></li>
     <li><span class="n">8</span><a href="#anggaran">Anggaran</a><span class="d">batas belanja</span></li>
@@ -472,15 +472,20 @@
 
 <!-- ====================================================================== -->
 <h2 class="chapter" id="cari"><span class="chapter-no">Bab 5</span><br />Melihat &amp; mencari transaksi</h2>
-<p class="lead">Halaman Transaksi punya dua tampilan: <span class="ui">Per kategori</span> dan <span class="ui">Semua transaksi</span>. Pilih lewat tombol di bawah kolom pencarian; pilihan terakhir diingat.</p>
+<p class="lead">Halaman Transaksi punya tiga tampilan: <span class="ui">Kategori</span>, <span class="ui">Daftar</span>, dan <span class="ui">Kalender</span>. Pilih lewat tombol di bagian atas halaman; pilihan terakhir diingat.</p>
 
-<h3>Per kategori</h3>
+<h3>Kategori</h3>
 <p>Transaksi dipisah per hari (Hari ini, Kemarin, dan seterusnya) beserta total hariannya. Di dalam setiap hari, transaksi dikelompokkan per kategori: misalnya hari ini 3 transaksi <em>Makan &amp; Minum</em> tampil sebagai satu baris dengan totalnya.
   Urutannya <span class="expense">pengeluaran</span> lebih dulu, lalu <span class="income">pemasukan</span> dan <span class="transfer">transfer</span>; yang totalnya terbesar di atas.</p>
 <p>Ketuk sebuah kategori, misalnya <em>Makan &amp; Minum</em>, untuk melihat riwayat transaksi kategori itu selama periode yang dipilih, dikelompokkan per tanggal. Tekan tombol panah kiri di samping nama kategori untuk kembali ke daftar kategori.</p>
 
-<h3>Semua transaksi</h3>
+<h3>Daftar</h3>
 <p>Semua catatan dalam satu daftar, dikelompokkan per tanggal beserta total hariannya.</p>
+
+<h3>Kalender</h3>
+<p>Setiap tanggal menampilkan total pengeluaran hari itu secara ringkas: <em>125rb</em> berarti seratus dua puluh lima ribu, <em>1,2jt</em> berarti satu koma dua juta. Makin besar pengeluarannya dibanding hari lain di periode itu, makin pekat warna kotaknya.
+  Ketuk sebuah tanggal untuk melihat transaksinya, lalu ketuk transaksinya untuk mengubah.</p>
+<p>Kalender mengikuti periode Anda, jadi bisa dimulai di tengah bulan. Transfer tidak dihitung. Jika filter jenis diatur ke Pemasukan atau Transfer, angka di kalender ikut berganti.</p>
 
 <h3>Berpindah periode</h3>
 <p>Gunakan tombol panah kiri dan kanan di bagian atas halaman untuk melihat periode sebelumnya. Tekan <span class="ui">Kembali ke periode ini</span> untuk kembali.
@@ -492,7 +497,7 @@
 <h3>Menyaring dengan filter</h3>
 <ol class="steps">
   <li>Tekan tombol <span class="ui">Filter</span> di samping kolom pencarian.</li>
-  <li>Pilih yang dibutuhkan: <strong>jenis</strong>, <strong>kategori</strong>, <strong>dompet</strong>, <strong>dicatat oleh</strong>, dan <strong>waktu</strong> (per periode, semua waktu, atau tanggal tertentu).</li>
+  <li>Pilih yang dibutuhkan: <strong>jenis</strong>, <strong>kategori</strong>, <strong>dompet</strong>, <strong>dicatat oleh</strong>, dan <strong>waktu</strong> (per periode, semua waktu, atau tanggal tertentu). Pilihan waktu tidak ada di tampilan Kalender, yang selalu menampilkan satu periode.</li>
   <li>Tekan <span class="ui">Terapkan</span>.</li>
 </ol>
 <p>Filter yang aktif tampil sebagai label di bawah kolom pencarian. Ketuk label untuk menghapus satu filter, atau <span class="ui">Hapus semua</span> untuk mengembalikan tampilan semula.</p>

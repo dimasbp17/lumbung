@@ -58,9 +58,11 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 interface TransactionFiltersFormProps {
   value: TransactionFilterValues
   onApply: (value: TransactionFilterValues) => void
+  /** False in the calendar, which always shows one period */
+  showScope?: boolean
 }
 
-export function TransactionFiltersForm({ value, onApply }: TransactionFiltersFormProps) {
+export function TransactionFiltersForm({ value, onApply, showScope = true }: TransactionFiltersFormProps) {
   const { data: categories = [] } = useCategories()
   const { data: wallets = [] } = useWallets()
   const { data: members = [] } = useMembers()
@@ -144,33 +146,35 @@ export function TransactionFiltersForm({ value, onApply }: TransactionFiltersFor
         </Field>
       )}
 
-      <Field label="Waktu">
-        <div role="radiogroup" aria-label="Waktu" className="flex flex-wrap gap-2">
-          {scopeOptions.map((o) => (
-            <Chip key={o.value} active={draft.scope === o.value} onClick={() => set({ scope: o.value })}>
-              {o.label}
-            </Chip>
-          ))}
-        </div>
-        {draft.scope === "custom" && (
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Input
-              type="date"
-              aria-label="Dari tanggal"
-              value={draft.start ?? ""}
-              onChange={(e) => set({ start: e.target.value || undefined })}
-              className="h-11 text-base"
-            />
-            <Input
-              type="date"
-              aria-label="Sampai tanggal"
-              value={draft.end ?? ""}
-              onChange={(e) => set({ end: e.target.value || undefined })}
-              className="h-11 text-base"
-            />
+      {showScope && (
+        <Field label="Waktu">
+          <div role="radiogroup" aria-label="Waktu" className="flex flex-wrap gap-2">
+            {scopeOptions.map((o) => (
+              <Chip key={o.value} active={draft.scope === o.value} onClick={() => set({ scope: o.value })}>
+                {o.label}
+              </Chip>
+            ))}
           </div>
-        )}
-      </Field>
+          {draft.scope === "custom" && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Input
+                type="date"
+                aria-label="Dari tanggal"
+                value={draft.start ?? ""}
+                onChange={(e) => set({ start: e.target.value || undefined })}
+                className="h-11 text-base"
+              />
+              <Input
+                type="date"
+                aria-label="Sampai tanggal"
+                value={draft.end ?? ""}
+                onChange={(e) => set({ end: e.target.value || undefined })}
+                className="h-11 text-base"
+              />
+            </div>
+          )}
+        </Field>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" size="lg" onClick={() => onApply(emptyFilters)}>

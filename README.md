@@ -117,8 +117,10 @@ cukup daftar akun baru.
     (tabel `balance_adjustments`, fungsi `reconcile_wallet_balance`). Penyesuaian hanya mengubah
     saldo dompet, tidak masuk pemasukan, pengeluaran, anggaran, atau grafik
 - **Transaksi**: pemasukan, pengeluaran, transfer; tambah/ubah/hapus (dengan konfirmasi);
-  tampilan **Per kategori** (per hari, lalu per kategori; ketuk untuk riwayat kategori itu) atau
-  **Semua transaksi** dikelompokkan per tanggal dengan total harian; navigasi per periode;
+  tampilan **Kategori** (per hari, lalu per kategori; ketuk untuk riwayat kategori itu),
+  **Daftar** (semua transaksi per tanggal dengan total harian), atau **Kalender** (total
+  pengeluaran di tiap tanggal, makin besar makin pekat; ketuk tanggal untuk transaksinya).
+  Kalender selalu menampilkan satu periode dan memuat semua barisnya; navigasi per periode;
   tombol tambah selalu terlihat (tombol tengah bilah bawah di HP, tombol di sidebar di desktop)
 - **Kategori**: 14 kategori pengeluaran & 5 kategori pemasukan bawaan; bisa ditambah, diubah
   (nama, ikon, warna), dan dinonaktifkan

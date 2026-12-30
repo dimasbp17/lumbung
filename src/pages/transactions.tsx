@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { ChevronLeft, LayoutGrid, List, Receipt, Search, SlidersHorizontal, X } from "lucide-react"
+import { CalendarDays, ChevronLeft, LayoutGrid, List, Receipt, Search, SlidersHorizontal, X } from "lucide-react"
 
 import { ResponsiveSheet } from "@/components/common/responsive-sheet"
 import { EmptyState, ErrorMessage, Loading } from "@/components/common/status"
@@ -13,6 +13,7 @@ import {
   type TransactionFilterValues,
 } from "@/components/transactions/transaction-filter-values"
 import { TransactionFiltersForm } from "@/components/transactions/transaction-filters"
+import { TransactionCalendar } from "@/components/transactions/transaction-calendar"
 import { TransactionList } from "@/components/transactions/transaction-list"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -32,12 +33,13 @@ import { useTransactionForm } from "@/providers/transaction-form-context"
 
 const typeLabels = { expense: "Pengeluaran", income: "Pemasukan", transfer: "Transfer" } as const
 
-type ViewMode = "category" | "list"
+type ViewMode = "category" | "list" | "calendar"
 const VIEW_STORAGE_KEY = "lumbung:transactions-view"
 
 function readStoredView(): ViewMode {
   try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === "list" ? "list" : "category"
+    const stored = localStorage.getItem(VIEW_STORAGE_KEY)
+    return stored === "list" || stored === "calendar" ? stored : "category"
   } catch {
     return "category"
   }
@@ -51,10 +53,17 @@ export function TransactionsPage() {
 
   const [query, setQuery] = useState("")
   const debouncedQuery = useDebouncedValue(query.trim())
-  const [filters, setFilters] = useState<TransactionFilterValues>(emptyFilters)
+  const [storedFilters, setFilters] = useState<TransactionFilterValues>(emptyFilters)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [filtersKey, setFiltersKey] = useState(0)
   const [view, setViewState] = useState<ViewMode>(readStoredView)
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
+
+  // The calendar always shows one period; a wider time filter returns with the other views.
+  const isCalendarView = view === "calendar"
+  const filters: TransactionFilterValues = isCalendarView
+    ? { ...storedFilters, scope: "period", start: undefined, end: undefined }
+    : storedFilters
 
   const setView = (next: ViewMode) => {
     setViewState(next)
@@ -86,7 +95,12 @@ export function TransactionsPage() {
         : {}),
   }
 
-  const { data = [], isPending, isFetching, error } = useTransactionSearch(searchFilters)
+  const { data = [], isPending: isFirstLoad, isPlaceholderData, isFetching, error } = useTransactionSearch(
+    searchFilters,
+    isCalendarView
+  )
+  // Rows kept from the previous period would show this one's days as empty.
+  const isPending = isFirstLoad || (isCalendarView && isPlaceholderData)
   const summary = summarizeTransactions(data)
   const activeCount = countFilters(filters)
   const isFiltering = activeCount > 0 || Boolean(debouncedQuery)
@@ -107,6 +121,8 @@ export function TransactionsPage() {
         : filters.type === "transfer"
           ? { type: "transfer" as const, name: "Transfer", icon: null, color: "#64748b" }
           : null
+
+  const calendarType = filters.type ?? openedCategory?.type ?? "expense"
 
   const openGroup = (g: CategoryGroup) =>
     setFilters((f) =>
@@ -159,10 +175,13 @@ export function TransactionsPage() {
           <Tabs className="lg:w-96" value={view} onValueChange={(v) => setView(v as ViewMode)}>
             <TabsList className="w-full">
               <TabsTrigger value="category" className="h-9">
-                <LayoutGrid /> Per kategori
+                <LayoutGrid /> Kategori
               </TabsTrigger>
               <TabsTrigger value="list" className="h-9">
-                <List /> Semua transaksi
+                <List /> Daftar
+              </TabsTrigger>
+              <TabsTrigger value="calendar" className="h-9">
+                <CalendarDays /> Kalender
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -271,7 +290,7 @@ export function TransactionsPage() {
           <p className="px-1 text-sm text-muted-foreground" aria-live="polite">
             {isFetching
               ? "Mencari…"
-              : data.length >= SEARCH_LIMIT
+              : !isCalendarView && data.length >= SEARCH_LIMIT
                 ? `Menampilkan ${SEARCH_LIMIT} transaksi terbaru. Persempit pencarian untuk hasil lebih tepat.`
                 : `${data.length} transaksi ditemukan`}
           </p>
@@ -317,7 +336,17 @@ export function TransactionsPage() {
             />
           )
         ) : (
-          isCategoryView && !openedGroup ? (
+          isCalendarView ? (
+            <TransactionCalendar
+              transactions={data}
+              period={period}
+              type={calendarType}
+              lookups={lookups}
+              selectedDay={selectedDay}
+              onSelectDay={setSelectedDay}
+              onSelectTransaction={openForm}
+            />
+          ) : isCategoryView && !openedGroup ? (
             <CategoryGroupList transactions={data} lookups={lookups} onSelect={openGroup} />
           ) : (
             <TransactionList transactions={data} lookups={lookups} onSelect={openForm} />
@@ -329,12 +358,17 @@ export function TransactionsPage() {
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
         title="Filter transaksi"
-        description="Saring transaksi berdasarkan jenis, kategori, dompet, pencatat, dan waktu."
+        description={
+          isCalendarView
+            ? "Saring transaksi berdasarkan jenis, kategori, dompet, dan pencatat."
+            : "Saring transaksi berdasarkan jenis, kategori, dompet, pencatat, dan waktu."
+        }
         width="md"
       >
         <TransactionFiltersForm
           key={filtersKey}
-          value={filters}
+          value={storedFilters}
+          showScope={!isCalendarView}
           onApply={(next) => {
             setFilters(next)
             setFiltersOpen(false)

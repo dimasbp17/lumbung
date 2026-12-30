@@ -227,9 +227,13 @@ function sanitize(text: string): string {
   return text.replace(/[,()*%\\"]/g, " ").trim()
 }
 
-export function useTransactionSearch(filters: TransactionFilters) {
+/**
+ * `complete` loads every match instead of the latest SEARCH_LIMIT, for views
+ * whose daily totals must add up. Use it with a date range.
+ */
+export function useTransactionSearch(filters: TransactionFilters, complete = false) {
   return useQuery({
-    queryKey: ["transactions", "search", filters],
+    queryKey: ["transactions", "search", filters, complete],
     queryFn: async () => {
       let q = supabase.from("transactions").select(TRANSACTION_COLUMNS)
       if (filters.start) q = q.gte("date", filters.start)
@@ -248,10 +252,14 @@ export function useTransactionSearch(filters: TransactionFilters) {
         q = q.or(parts.join(","))
       }
 
-      const { data, error } = await q
+      const ordered = q
         .order("date", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(SEARCH_LIMIT)
+        .order("id")
+      if (complete)
+        return normalizeTransactions(await fetchAllPages<Transaction>((from, to) => ordered.range(from, to)))
+
+      const { data, error } = await ordered.limit(SEARCH_LIMIT)
       if (error) throw error
       return normalizeTransactions(data)
     },

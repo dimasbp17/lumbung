@@ -11,6 +11,23 @@ export function formatRupiah(value: number): string {
   return `${sign}Rp ${numberFormat.format(Math.abs(value))}`
 }
 
+/** For tight spaces: 950 → "950", 4500 → "4,5rb", 125000 → "125rb", 1250000 → "1,3jt", 2000000000 → "2M" */
+export function formatCompactAmount(value: number): string {
+  const units = [
+    { size: 1_000, suffix: "rb" },
+    { size: 1_000_000, suffix: "jt" },
+    { size: 1_000_000_000, suffix: "M" },
+  ]
+  if (value < 1_000) return formatNumber(value)
+  for (const [i, { size, suffix }] of units.entries()) {
+    const scaled = value / size
+    const rounded = scaled < 10 ? Math.round(scaled * 10) / 10 : Math.round(scaled)
+    // 999.900 rounds up to 1000rb, which reads better as 1jt.
+    if (rounded < 1_000 || i === units.length - 1) return `${String(rounded).replace(".", ",")}${suffix}`
+  }
+  return formatNumber(value)
+}
+
 /** For changes: 25000 → "+Rp 25.000", -300 → "−Rp 300" (true minus sign), 0 → "Rp 0" */
 export function formatSignedRupiah(value: number): string {
   const sign = value > 0 ? "+" : value < 0 ? "−" : ""
